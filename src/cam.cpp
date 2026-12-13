@@ -8,7 +8,7 @@ Cam_Controller cc_Init(Camera3D *camera, u16 entity) {
 	Cam_Controller cc = (Cam_Controller) {0};
 	cc.camera = camera;
 	cc.entity = entity;
-	cc.z_speed = 20.0f;
+	cc.z_speed = 15.0f;
 	
 	return cc;
 }

@@ -1,0 +1,22 @@
+---- vis / ericw-tools 2.0.0-alpha11-9-g36eec1da ----
+
+--- Options Summary ---
+
+LoadBSPFile: './gym.bsp'
+BSP is version Quake BSP bsp29
+INFO: using built-in palette.
+Loading extended texinfo flags from ./gym.texinfo.json...
+   631 leafs
+   322 clusters
+   910 portals
+Calculating Base Vis:
+Calculating Full Vis:
+Expanding clusters...
+average leafs visible: 366
+c_noclip: 0
+c_chains: 890291
+visdatasize:20841  compressed from 49849
+Writing ./gym.bsp as Quake BSP bsp29
+0.17s elapsed
+
+

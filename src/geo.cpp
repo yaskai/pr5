@@ -20,9 +20,14 @@ u8 IntersectSegmentPlane(Vector3 a, Vector3 b, Plane plane, float *t, Vector3 *p
 	return 0;
 }
 
-// Return a set of six planes from a bounding box
-Plane *BoxToPlanes(BoundingBox aabb) {
-	Plane *planes = (Plane*)malloc(sizeof(Plane) * 6);
+Vector3 ClosestPointPlane(Vector3 q, Plane pl) {
+	float t = (Vector3DotProduct(pl.normal, q) - pl.distance) / Vector3DotProduct(pl.normal, pl.normal);
+	return Vector3Subtract(q, Vector3Scale(pl.normal, t));
+}
+
+// Create a set of six planes from a bounding box and copy them to pointer
+void BoxToPlanes(BoundingBox aabb, Plane *ptr) {
+	Plane planes[6];
 
 	BoxNormals normals = BoxGetNormals();
 
@@ -30,11 +35,11 @@ Plane *BoxToPlanes(BoundingBox aabb) {
 	memcpy(distances, &aabb, sizeof(BoundingBox));
 	
 	for(u8 i = 0; i < 6; i++) {
-		if(i >= 3) distances[i] *= -1;
+		if(i < 3) distances[i] *= -1;
 		planes[i] = (Plane) { .normal = normals.n[i], .distance = distances[i] };
 	}
 
-	return planes;
+	memcpy(ptr, planes, sizeof(planes));
 } 
 
 // Vector representing the length of each axis of given bounding box
@@ -70,8 +75,8 @@ BoundingBox BoxExpandToPoint(BoundingBox aabb, Vector3 point) {
 }
 
 float BoxSurfaceArea(BoundingBox aabb) {
-	Vector3 extent = BoxExtents(aabb); 
-	return (extent.x * extent.y + extent.y * extent.z + extent.z * extent.x);
+	Vector3 d = Vector3Subtract(aabb.max, aabb.min); 
+	return 2.0f * (d.x * d.y + d.y * d.z + d.z * d.x);
 }
 
 // Get vertices of given box
@@ -99,5 +104,46 @@ BoxNormals BoxGetNormals() {
 	}
 
 	return normals;
+}
+
+int IntersectSegmentHull(Vector3 p0, Vector3 p1, Plane *planes, u8 num_planes, float *t_in, float *t_out) {
+	// Comput direction vector for segment 
+	Vector3 delta = Vector3Subtract(p1, p0);
+	
+	// Set initial interval to being the entire segment.
+	// For a ray, t_out should be set to -FLT_MAX
+	*t_in = 0.0f;
+	*t_out = 1.0f;
+
+	// Intersect segment against each plane
+	for(u8 i = 0; i < num_planes; i++) {
+		float denom = Vector3DotProduct(planes[i].normal, delta);
+		float dist = planes[i].distance - Vector3DotProduct(planes[i].normal, p0);  
+
+		// Test if segment runs parallel to the plane
+		if(denom == 0.0f) {
+			// If parallel, return no intersection if segment lies outside plane  
+			if(dist > 0.0f) return 0;
+		} else {
+			// Compute parameterized t value for the intersection with current plane
+			float t = dist / denom;
+			if(denom < 0.0f) {
+				// When entering halfspace, update t_in if t is larger
+				if(t > *t_in) *t_in = t;
+			} else {
+				// When exiting halfspace, update t_out if t is smaller 
+				if(t < *t_out) *t_out = t;
+			}
+		}
+		// Exit returning no intersection if intersection becomes empty 
+		if(*t_in > *t_out) return 0;
+	}
+	// A nonzero logical intersection, so the segment does intersect
+	return 1;
+}
+
+float MinkowskiDiff(Vector3 normal, Vector3 extents) {
+	Vector3 h = Vector3Scale(extents, 0.5f);
+	return (fabsf(normal.x) * h.x + fabsf(normal.y) * h.y + fabsf(normal.z) * h.z);
 }
 

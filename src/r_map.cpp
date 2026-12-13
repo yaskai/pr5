@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <cassert>
 #include <cstdlib>
 #include <cstring>
 #include <string>
@@ -6,17 +8,30 @@
 #include <vector>
 #include "bsp.h"
 #include "lit.h"
+#include "message.h"
 #include "raylib.h"
 #include "raymath.h"
+#include "rlgl.h"
 #include "r_map.h"
 #include "geo.h"
 #include "vis.h"
 #include "rlgl.h"
 
-static const char* tex_dir = "./tools/Disruptor/textures/custom/";
+static const Color alpha_key = (Color) { 159, 91, 83, 255 };
+void ProcessImage(Image *img) {
+	ImageColorReplace(img, alpha_key, BLANK);
+}
+
+//static const char* tex_dir = "./tools/Pr5/textures/custom/";
+static const char* tex_dir = "/home/kai/.pr_tools/Pr5/textures/custom/";
 std::unordered_map<std::string, Texture2D> tex_resource_map;
 
 Shader lm_shader;
+static r_Map *_r_map_self = NULL;
+
+Lightmap *lm_GetInstance() {
+	return &_r_map_self->lm;
+}
 
 Model *r_BspLeafToModels(Bsp_Data *bsp, Lightmap *lm, i32 leaf_id, int *n_out, u8 *flags) {
 	Model *models = NULL;
@@ -105,10 +120,15 @@ Model *r_BspLeafToModels(Bsp_Data *bsp, Lightmap *lm, i32 leaf_id, int *n_out, u
 				mesh->texcoords[*vert_id*2+0] = (Vector3DotProduct(tri.vertices[k], texinfo->vec_s) + texinfo->dist_s) / mip->width;
 				mesh->texcoords[*vert_id*2+1] = (Vector3DotProduct(tri.vertices[k], texinfo->vec_t) + texinfo->dist_t) / mip->height;
 				// Lightmap coordinates
-				float lm_u = Vector3DotProduct(tri.vertices[k], lm_entry->vec_s) + lm_entry->dist_s;
-				float lm_v = Vector3DotProduct(tri.vertices[k], lm_entry->vec_t) + lm_entry->dist_t;
-				mesh->texcoords2[*vert_id*2+0] = (uv->x + lm_u + 0.5f) / lm->tex.width; 
-				mesh->texcoords2[*vert_id*2+1] = (uv->y + lm_v + 0.5f) / lm->tex.height;
+				if(lm_entry->w == 0 || lm_entry->h == 0) {
+					mesh->texcoords2[*vert_id*2+0] = 2.0f / lm->tex.width;
+					mesh->texcoords2[*vert_id*2+1] = 2.0f / lm->tex.height;
+				} else {
+					float lm_u = Vector3DotProduct(tri.vertices[k], lm_entry->vec_s) + lm_entry->dist_s;
+					float lm_v = Vector3DotProduct(tri.vertices[k], lm_entry->vec_t) + lm_entry->dist_t;
+					mesh->texcoords2[*vert_id*2+0] = (uv->x + lm_u + 0.5f) / lm->tex.width; 
+					mesh->texcoords2[*vert_id*2+1] = (uv->y + lm_v + 0.5f) / lm->tex.height;
+				}
 				// Increment vertex cursor
 				(*vert_id)++;
 			}
@@ -127,8 +147,10 @@ Model *r_BspLeafToModels(Bsp_Data *bsp, Lightmap *lm, i32 leaf_id, int *n_out, u
 
 		Model model = LoadModelFromMesh(*mesh);
 		model.materials[0].maps[MATERIAL_MAP_DIFFUSE].texture = tex_resource_map[mipname_map[tex_id]];
-		model.materials[0].maps[MATERIAL_MAP_METALNESS].texture = lm->tex;
+		model.materials[0].maps[1].texture = lm->tex;
 		model.materials[0].shader = lm_shader;
+		//GenTextureMipmaps(&model.materials[0].maps[MATERIAL_MAP_DIFFUSE].texture);
+		//GenTextureMipmaps(&model.materials[0].maps[1].texture);
 
 		// Get mip prefix
 		char pref[3]; 
@@ -138,6 +160,7 @@ Model *r_BspLeafToModels(Bsp_Data *bsp, Lightmap *lm, i32 leaf_id, int *n_out, u
 		// Set conditional flags
 		if(strncmp(pref, "sky", 3) == 0) flags[*n_out] |= RBRUSH_FLAG_SKIP;
 		if(pref[0] == '{') flags[*n_out] |= RBRUSH_FLAG_TRANSLUCENT;
+		if(pref[0] == '$') flags[*n_out] |= RBRUSH_FLAG_FULLBRIGHT;
 
 		models[(*n_out)++] = model;
 	}
@@ -167,8 +190,10 @@ r_Brush *r_BspLeafToRenderBrushes(Bsp_Data *bsp, Lightmap *lm, i32 leaf_id, i32 
 	return rbrushes;
 }
 
-#define RMAP_START_CAP 256
+#define RMAP_START_CAP 2048
 void r_Map::Build(Bsp_Data *bsp) {
+	if(!_r_map_self) _r_map_self = this;
+
 	Unload();
 
 	if(!IsShaderValid(lm_shader)) {
@@ -176,7 +201,7 @@ void r_Map::Build(Bsp_Data *bsp) {
 	}
 
 	i32 mode = 0;
-	f32 overbright = 1.5f;
+	f32 overbright = 4.0f;
 	SetShaderValue(lm_shader, GetShaderLocation(lm_shader, "overbright"), &overbright, SHADER_UNIFORM_FLOAT);
 	SetShaderValue(lm_shader, GetShaderLocation(lm_shader, "draw_mode"), &mode, SHADER_UNIFORM_INT);
 	lm = lm_Construct(bsp);
@@ -186,13 +211,21 @@ void r_Map::Build(Bsp_Data *bsp) {
 		if(tex_resource_map.find(mip->name) != tex_resource_map.end())
 			continue;
 
-		tex_resource_map[mip->name] = LoadTexture(TextFormat("%s%s.png", tex_dir, mip->name));
+		Image img = LoadImage(TextFormat("%s%s.png", tex_dir, mip->name));
+		ProcessImage(&img);
+		tex_resource_map[mip->name] = LoadTextureFromImage(img);
+		UnloadImage(img);
+		GenTextureMipmaps(&tex_resource_map[mip->name]);
+		SetTextureFilter(tex_resource_map[mip->name], TEXTURE_FILTER_ANISOTROPIC_8X);
+		//SetTextureFilter(tex_resource_map[mip->name], TEXTURE_FILTER_ANISOTROPIC_16X);
+		//SetTextureFilter(tex_resource_map[mip->name], TEXTURE_FILTER_TRILINEAR);
 	}
 
 	rbrush_cap = RMAP_START_CAP; 
 	rbrushes = (r_Brush*)malloc(sizeof(r_Brush) * rbrush_cap);
 
-	for(u32 i = 0; i < bsp->num_leaves; i++) {
+	// Make world render brushes
+	for(i32 i = 0; i < bsp->models[0].num_leaves; i++) {
 		i32 n = 0;
 		r_Brush *temp = (r_Brush*)r_BspLeafToRenderBrushes(bsp, &lm, i, &n);
 		for(int j = 0; j < n; j++) Push_rBrush(temp[j]);
@@ -204,6 +237,7 @@ void r_Map::Build(Bsp_Data *bsp) {
 
 void r_Map::Unload() {
 	if(IsShaderValid(lm_shader)) UnloadShader(lm_shader);
+	lm_shader = (Shader) {0};
 
 	for(auto &[str, tex] : tex_resource_map) if(IsTextureValid(tex)) UnloadTexture(tex);
 	tex_resource_map.clear();
@@ -219,20 +253,11 @@ void r_Map::Unload() {
 	if(vis_list) free(vis_list);
 }
 
-void r_Map::Draw(Bsp_Data *bsp, Vector3 camera_position) {
-	/*
-	i32 curr_leaf = vis_FindLeaf(bsp, camera_position);
-
-	for(u32 i = 0; i < rbrush_count; i++) { 
-		r_Brush *rbrush = &rbrushes[i];
-		if(rbrush->flags & RBRUSH_FLAG_SKIP) continue;
-		if(!vis_IsLeafVisible(bsp, curr_leaf, rbrush->leaf)) continue;
-
-		DrawModel(rbrush->model, Vector3Zero(), 1.0f, WHITE);
-	}
-	*/
-
-	UpdateVis(bsp, camera_position);
+void r_Map::Draw(Bsp_Data *bsp, Camera3D camera) {
+	UpdateVis(bsp, camera.position);
+	lm_Update(&lm, bsp, GetTime());
+	
+	std::vector<u32> alpha_brushes;
 	
 	for(u32 i = 0; i < rbrush_count; i++) {
 		r_Brush *rbrush = &rbrushes[i];
@@ -240,9 +265,61 @@ void r_Map::Draw(Bsp_Data *bsp, Vector3 camera_position) {
 		if(!vis_list[rbrush->leaf]) continue;
 		// Skip brushes with designated flag 
 		if(rbrush->flags & RBRUSH_FLAG_SKIP) continue;
+		// Skip translucent brushes,
+		// save their id to draw later in alpha step
+		if(rbrush->flags & RBRUSH_FLAG_TRANSLUCENT) {
+			alpha_brushes.push_back(i);
+			continue;
+		}
 		// Render rbrush models
 		DrawModel(rbrush->model, Vector3Zero(), 1.0f, WHITE);
 	}
+
+	rlDrawRenderBatchActive();
+
+	Vector3 cam_dir = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+
+	u32 alpha_brushes_sorted[alpha_brushes.size()];
+	float denoms[alpha_brushes.size()];
+
+	for(int i = 0; i < (int)alpha_brushes.size(); i++) {
+		r_Brush *rbrush = &rbrushes[alpha_brushes[i]];
+		alpha_brushes_sorted[i] = alpha_brushes[i];
+		
+		BoundingBox box = GetModelBoundingBox(rbrush->model);
+		Vector3 n = (Vector3) {
+			Clamp(camera.position.x, box.min.x, box.max.x),
+			Clamp(camera.position.y, box.min.y, box.max.y),
+			Clamp(camera.position.z, box.min.z, box.max.z)
+		};
+
+		denoms[i] = Vector3DotProduct(cam_dir, Vector3Subtract(n, camera.position));
+	}
+
+	for(int i = 0; i < (int)alpha_brushes.size(); i++) {
+		for(int j = i + 1; j < (int)alpha_brushes.size(); j++) {
+			if(denoms[j] < denoms[i])
+				continue;
+
+			float temp_denom = denoms[j];
+			denoms[j] = denoms[i];
+			denoms[i] = temp_denom;
+
+			u32 temp_index = alpha_brushes_sorted[j];
+			alpha_brushes_sorted[j] = alpha_brushes_sorted[i];
+			alpha_brushes_sorted[i] = temp_index;
+		}
+	}
+
+	//rlDisableDepthMask();
+	//rlDisableBackfaceCulling();
+	for(int i = 0; i < (int)alpha_brushes.size(); i++) {
+		u32 id = alpha_brushes_sorted[i];	
+		r_Brush *rbrush = &rbrushes[id];
+		DrawModel(rbrush->model, Vector3Zero(), 1.0f, WHITE);
+	}
+	//rlEnableBackfaceCulling();
+	//rlEnableDepthMask();
 }
 
 void r_Map::UpdateVis(Bsp_Data *bsp, Vector3 camera_position) {
@@ -276,5 +353,147 @@ void r_Map::UpdateVis(Bsp_Data *bsp, Vector3 camera_position) {
 	}
 
 	vis_list[curr_leaf] = 1;
+}
+
+typedef struct {
+	Mesh mesh;
+
+	std::vector<int> faces;
+	std::string mipname;
+
+	int tri_array_len;
+	int cursor;
+
+} MeshInfo;
+
+// This function is used to convert a full bsp model to Raylib model.
+// It's very similar to r_BspLeafToRenderBrushes().   
+// Useful for brush entities that will move around the world etc.
+Model r_BspModelToRenderModel(Bsp_Data *bsp, Lightmap *lm, i32 model_idx) {
+	Model _rmodel = (Model) {0}; 
+	_rmodel.transform = MatrixIdentity();
+
+	Bsp_Model *bsp_model = &bsp->models[model_idx];
+
+	std::vector<u32> _used_miptexs;
+	std::unordered_map<u32, MeshInfo> _mesh_info_map;
+	
+	for(int i = 0; i < bsp_model->num_faces; i++) {
+		int face_id = bsp_model->first_face + i;
+		Bsp_Face *face = &bsp->faces[face_id];
+
+		Bsp_Texinfo *texinfo = &bsp->texinfos[face->texinfo];
+		Bsp_Miptex *mip = &bsp->miptexs[texinfo->miptex_id];	
+
+		if(_mesh_info_map.find(texinfo->miptex_id) == _mesh_info_map.end()) {
+			_used_miptexs.push_back(texinfo->miptex_id);
+
+			MeshInfo new_mesh_info;
+			new_mesh_info.mesh = (Mesh) {0};
+			
+			new_mesh_info.tri_array_len = 0, new_mesh_info.cursor = 0;
+			_mesh_info_map[texinfo->miptex_id] = new_mesh_info;
+		}
+
+		MeshInfo *mesh_info = &_mesh_info_map[texinfo->miptex_id];
+
+		mesh_info->tri_array_len += face->num_edges - 2;
+		mesh_info->mipname = mip->name;
+
+		mesh_info->faces.push_back(face_id);
+	}
+
+	// Allocate memory for model's mesh array:
+	// * There is one material/texture per mesh so use the size of the used textures vector.
+	_rmodel.meshes = (Mesh*)MemAlloc(sizeof(Mesh) * _used_miptexs.size()); 
+	// For materials:
+	_rmodel.materials = (Material*)MemAlloc(sizeof(Material) * _used_miptexs.size());
+	// For meshMaterial: 
+	_rmodel.meshMaterial = (int*)MemAlloc(sizeof(int) * _used_miptexs.size());
+	// *NOTE: 
+	// Might have to change this later! 
+	// (actually it's fine yay) 
+	for(int i = 0; i < (int)_used_miptexs.size(); i++) _rmodel.meshMaterial[i] = i;
+
+	for(u32 mip_id : _used_miptexs) {
+		if(_mesh_info_map.find(mip_id) == _mesh_info_map.end()) 	
+			continue;
+
+		MeshInfo *mesh_info = &_mesh_info_map[mip_id]; 
+		// Skip if no tris
+		Mesh *mesh = &mesh_info->mesh;
+		
+		// Allocate
+		mesh->triangleCount = mesh_info->tri_array_len;
+		mesh->vertexCount 	= mesh_info->tri_array_len * 3;
+
+		mesh->vertices 		= (float*)MemAlloc(sizeof(float) * mesh->vertexCount * 3); 
+		mesh->normals 		= (float*)MemAlloc(sizeof(float) * mesh->vertexCount * 3);
+
+		mesh->texcoords 	= (float*)MemAlloc(sizeof(float) * mesh->vertexCount * 2); 
+		mesh->texcoords2 	= (float*)MemAlloc(sizeof(float) * mesh->vertexCount * 2);
+
+		// Initialize
+		for(int face_id : mesh_info->faces) {
+			Bsp_Face *face = &bsp->faces[face_id];	
+			Bsp_Texinfo *texinfo = &bsp->texinfos[face->texinfo];
+			Bsp_Miptex *mip = &bsp->miptexs[texinfo->miptex_id];
+
+			int *vert_id = &mesh_info->cursor;
+			Vector3 face_verts[face->num_edges];
+
+			for(int j = 0; j < face->num_edges; j++) {
+				int list_edge = bsp->list_edges.edges[face->first_edge + j];
+				face_verts[j] = ( list_edge >= 0 ? bsp->vertices[bsp->edges[list_edge].v[0]]  : bsp->vertices[bsp->edges[-list_edge].v[1]]  );
+			}
+
+			Vector3 normal = *(Vector3 *)bsp->planes[face->plane].normal;
+			if(face->side) normal = Vector3Negate(normal);
+
+			Lm_DecoupledEntry *lm_entry = &bsp->bspx_lm.entries[face_id];
+			Rectangle *uv = &lm->uvs[face_id];
+			
+			// Copy face data to mesh
+			for(int j = 1; j < face->num_edges - 1; j++) {
+				// Build triangle with correct winding order
+				Tri tri = (Tri) { .vertices = { face_verts[0], face_verts[j+1], face_verts[j] }, .normal = normal }; 
+
+				for(i8 k = 0; k < 3; k++) {
+					// Vertices
+					memcpy(&mesh->vertices[*vert_id*3], &tri.vertices[k], sizeof(Vector3));
+					// Normal
+					memcpy(&mesh->normals[*vert_id*3], &tri.normal, sizeof(Vector3));
+					// Texture coordinates				
+					mesh->texcoords[*vert_id*2+0] = (Vector3DotProduct(tri.vertices[k], texinfo->vec_s) + texinfo->dist_s) / mip->width;
+					mesh->texcoords[*vert_id*2+1] = (Vector3DotProduct(tri.vertices[k], texinfo->vec_t) + texinfo->dist_t) / mip->height;
+					// Lightmap coordinates
+					if(lm_entry->w == 0 || lm_entry->h == 0) {
+						mesh->texcoords2[*vert_id*2+0] = 2.0f / lm->tex.width;
+						mesh->texcoords2[*vert_id*2+1] = 2.0f / lm->tex.height;
+					} else {
+						float lm_u = Vector3DotProduct(tri.vertices[k], lm_entry->vec_s) + lm_entry->dist_s;
+						float lm_v = Vector3DotProduct(tri.vertices[k], lm_entry->vec_t) + lm_entry->dist_t;
+						mesh->texcoords2[*vert_id*2+0] = (uv->x + lm_u + 0.5f) / lm->tex.width; 
+						mesh->texcoords2[*vert_id*2+1] = (uv->y + lm_v + 0.5f) / lm->tex.height;
+					}
+					(*vert_id)++;
+				}
+			}
+		}
+		
+		Material *_material = &_rmodel.materials[_rmodel.materialCount++];
+		*_material = LoadMaterialDefault();
+		_material->maps[0].texture = tex_resource_map[mesh_info->mipname];							// Diffuse
+		_material->maps[1].texture = lm->tex;														// Lightmap
+		_material->shader = lm_shader;																// Shader *
+		
+		msg_Print(mesh_info->mipname, ANSI_MAGENTA);
+		
+		// Last step, Load mesh to gpu and assign to model
+		UploadMesh(mesh, false);
+		_rmodel.meshes[_rmodel.meshCount++] = *mesh;
+	}
+
+	return _rmodel;
 }
 

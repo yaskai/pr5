@@ -24,7 +24,7 @@
 #define PM_STEP_Z 				32.0f
 
 #define PM_GRAVITY 				2500.0f
-#define PM_BASE_JUMP_FORCE		 600.0f
+#define PM_BASE_JUMP_FORCE		 650.0f
 
 // Remove a vector's z component
 Vector3 pm_ClipZ(Vector3 vec) { return Vector3Normalize((Vector3) { vec.x, vec.y, 0 }); }
@@ -83,33 +83,31 @@ void pm_TraceMove(Bsp_Data *bsp, Comp_Transform *ct, Vector3 start, Vector3 wish
 	pm->start_vel = wish_vel;
 
 	Vector3 dest = start, vel = wish_vel;
-	float t_remain = dt;
+	float t_remain = 1.0f;
 
 	Vector3 clips[PM_MAX_CLIPS] = {0};
 	u8 num_clips = 0;
 
-	Bsp_Hull *hull = &bsp->hulls[1];
-	
 	for(u8 i = 0; i < PM_MAX_BUMPS; i++) {
 		// End slide trace if velocity is too small
 		if(Vector3LengthSqr(vel) <= PM_STOP_EPS) break;	
 
-		Vector3 move = Vector3Scale(vel, t_remain); 	
+		Vector3 move = Vector3Scale(vel, t_remain*dt); 	
 
-		Bsp_TraceData tr = Bsp_TraceDataEmpty();
-		Vector3 p1 = dest;
-		Vector3 p2 = Vector3Add(dest, move);
-
-		bsp_RecursiveTraceEx(hull, hull->first_clipnode, 0, 1, p1, p2, &tr);
+		Clip_Trace tr = Clip_TraceEmpty();
+		//tr.p0 = dest;
+		//tr.p1 = Vector3Add(dest, move);	
+		//clip_TraceNode(bsp, &tr, bsp->models[0].head_nodes[0], 0, 0.0f, 1.0f, tr.p0, tr.p1, BoxExtents(ct->bounds));
+		clip_TraceWorld(bsp, &tr, dest, Vector3Add(dest, move), BoxExtents(ct->bounds));
 
 		// Move destination forward
-		dest = Vector3Add(dest, Vector3Scale(move, tr.fraction));
+		dest = Vector3Add(dest, Vector3Scale(move, tr.best_t));
 
 		// No obstruction, do full movement without clipping
-		if(tr.fraction >= 1.0f) break;
+		if(tr.best_t >= 1.0f) break;
 
 		if(num_clips < PM_MAX_CLIPS) {
-			clips[num_clips++] = *(Vector3*) tr.plane.normal;
+			clips[num_clips++] = tr.normal;
 		} else 
 			break;
 		
@@ -118,10 +116,10 @@ void pm_TraceMove(Bsp_Data *bsp, Comp_Transform *ct, Vector3 start, Vector3 wish
 			float into = Vector3DotProduct(vel, clips[j]);
 			if(into >= 0.0f) continue; 
 
-			pm_ClipVelocity(vel, clips[j], &vel, 1.005f);
+			pm_ClipVelocity(vel, clips[j], &vel, 1.001f);
 		}
 
-		t_remain *= (1 - tr.fraction);
+		t_remain *= (1 - tr.best_t);
 	}
 	
 	pm->move_dist = Vector3Distance(start, dest);
@@ -133,19 +131,30 @@ void pm_TraceMove(Bsp_Data *bsp, Comp_Transform *ct, Vector3 start, Vector3 wish
 
 // Check if grounded
 bool pm_CheckGround(Comp_Transform *ct, Bsp_Data *bsp, Vector3 position) {
-	Bsp_Hull *hull = &bsp->hulls[1]; 
+	Clip_Trace tr = Clip_TraceEmpty();
+	//tr.p0 = ct->position;
+	//tr.p1 = Vector3Add(ct->position, Vector3Scale(WORLD_DOWN, 1.0f));
+	//clip_TraceNode(bsp, &tr, bsp->models[0].head_nodes[0], 0, 0.0f, 1.0f, tr.p0, tr.p1, BoxExtents(ct->bounds));
+	clip_TraceWorld(bsp, &tr, ct->position, Vector3Add(ct->position, Vector3Scale(WORLD_DOWN, 1.0f)), BoxExtents(ct->bounds));
 
-	Bsp_TraceData tr = Bsp_TraceDataEmpty();
-	Vector3 p1 = ct->position;
-	Vector3 p2 = Vector3Add(p1, Vector3Scale(WORLD_DOWN, 1.0f));
-
-	bsp_RecursiveTraceEx(hull, hull->first_clipnode, 0, 1, p1, p2, &tr);	
-	if(tr.fraction < 1.0f && tr.plane.normal[2] >= PM_FLOOR_NORM_Z) {
-		ct->ground_normal = *(Vector3*)tr.plane.normal;
+	/*
+	if(tr.best_t < 1.0f && tr.normal.z >= PM_FLOOR_NORM_Z) {
+		ct->ground_normal = tr.normal;
 		return true;
-	} 
-	
+	}
+
 	ct->ground_normal = Vector3Zero();
+	return false;
+	*/
+
+	if(tr.best_t < 1.0f) {
+		ct->ground_normal = tr.normal;
+		if(tr.normal.z >= PM_FLOOR_NORM_Z)
+			return true;
+	} else {
+		ct->ground_normal = Vector3Zero();
+	}
+
 	return false;
 }
 
@@ -170,20 +179,25 @@ void pm_GroundMove(Comp_Transform *ct, Pm_TraceData *pm, Vector3 start, Vector3 
 	float dist_base = Vector2Distance( (Vector2) { base_pm.origin.x, base_pm.origin.y }, (Vector2) { base_pm.end_pos.x, base_pm.end_pos.y } );
 	float dist_step = Vector2Distance( (Vector2) { base_pm.origin.x, base_pm.origin.y }, (Vector2) { step_pm.end_pos.x, step_pm.end_pos.y } );
 	
-	Bsp_TraceData tr = Bsp_TraceDataEmpty();
-	Vector3 p1 = step_pm.end_pos;
-	Vector3 p2 = Vector3Add(p1, Vector3Scale(WORLD_DOWN, PM_STEP_Z));
-	bsp_RecursiveTraceEx(&bsp->hulls[1], bsp->hulls[1].first_clipnode, 0, 1, p1, p2, &tr);
+	Clip_Trace tr = Clip_TraceEmpty();
+	Vector3 p0 = step_pm.end_pos;
+	Vector3 p1 = Vector3Add(p0, Vector3Scale(WORLD_DOWN, PM_STEP_Z));
+	//tr.p0 = p0;
+	//tr.p1 = p1;
+	//clip_TraceNode(bsp, &tr, bsp->models[0].head_nodes[0], 0, 0.0f, 1.0f, p0, p1, BoxExtents(ct->bounds));
+	clip_TraceWorld(bsp, &tr, p0, p1, BoxExtents(ct->bounds));
 	
 	bool use_step = (dist_step > dist_base);
 
 	// Stepping onto sloped surfaces can cause no-clipping issues,
 	// so don't allow it...
-	if(tr.plane.normal[2] < 1.0f)
+	if(tr.normal.z < 1.0f)
 		use_step = false;
 
+	/*
 	if(tr.start_solid && tr.all_solid) 
 		use_step = false;
+	*/
 
 	if(!use_step) {
 		*pm = base_pm;
@@ -200,15 +214,26 @@ void pm_GroundMove(Comp_Transform *ct, Pm_TraceData *pm, Vector3 start, Vector3 
 
 	float down_dist = Vector2Distance( (Vector2) { base_pm.origin.x, base_pm.origin.y }, (Vector2) { down_pm.end_pos.x, down_pm.end_pos.y } );
 	
+	/*
 	tr = Bsp_TraceDataEmpty();
 	p1 = step_pm.end_pos;
 	p2 = Vector3Add(p1, Vector3Scale(WORLD_DOWN, PM_STEP_Z));
 	bsp_RecursiveTraceEx(&bsp->hulls[1], bsp->hulls[1].first_clipnode, 0, 1, p1, p2, &tr);
+	*/
+
+	tr = Clip_TraceEmpty();
+	p0 = step_pm.end_pos;
+	p1 = Vector3Add(p0, Vector3Scale(WORLD_DOWN, PM_STEP_Z));
+	//tr.p0 = p0;
+	//tr.p1 = p1;
+	//clip_TraceNode(bsp, &tr, bsp->models[0].head_nodes[0], 0, 0.0f, 1.0f, p0, p1, BoxExtents(ct->bounds));
+	clip_TraceWorld(bsp, &tr, p0, p1, BoxExtents(ct->bounds));
 
 	bool use_down = false;
 	if(down_pm.fraction < 1.0f && (down_dist > dist_base + 0.001f) && (down_pm.end_pos.z > base_pm.end_pos.z + 0.1f)) use_down = true;
-	if(tr.start_solid && tr.all_solid) use_down = false;
-	if(tr.plane.normal[2] < 1.0f) use_down = false;
+	//if(tr.start_solid && tr.all_solid) use_down = false;
+	//if(tr.plane.normal[2] < 1.0f) use_down = false;
+	if(tr.normal.z < 1.0f) use_down = false;
 
 	if(use_down) { 
 		step_pm.end_pos.z = down_pm.end_pos.z;
@@ -222,11 +247,20 @@ void pm_GroundMove(Comp_Transform *ct, Pm_TraceData *pm, Vector3 start, Vector3 
 
 void pm_ApplyGravity(Comp_Transform *ct, float dt) {
 	// Don't add falling force if grounded
+	/*
 	if(ct->on_ground) { 
 		return;
 	}
+	*/
 
-	ct->velocity.z -= PM_GRAVITY * dt;
+	if(ct->ground_normal.z >= PM_FLOOR_NORM_Z) {
+		return;
+	}
+
+	float slope = (1.0f - (fabsf(ct->ground_normal.z - fabsf(ct->ground_normal.x + ct->ground_normal.y))));
+	if(ct->ground_normal.z == 0.0f) slope = 1.0f;
+
+	ct->velocity.z -= (PM_GRAVITY * slope) * dt;
 }
 
 void pm_Friction(Comp_Transform *ct, float dt) {
@@ -267,6 +301,7 @@ void pm_Jump(Comp_Transform *ct, InputHandler *input) {
 	if(!ct->on_ground) return;
 	if(!input_GetActionState(ACT_JUMP)) return;
 
+	pm_ClipVelocity(ct->velocity, WORLD_UP, &ct->velocity, 1.0f);
 	ct->velocity.z += PM_BASE_JUMP_FORCE;
 }
 

@@ -1,8 +1,11 @@
+#include <cassert>
 #include <cstdlib>
 #include <cstring>
 #include <stdio.h>
 #include <string>
 #include <unordered_map>
+#include <vector>
+#include "geo.h"
 #include "raylib.h"
 #include "message.h"
 #include "bsp.h"
@@ -31,6 +34,8 @@ Bsp_Data bsp_LoadFile(const char *path) {
 	msg_Print("bsp_LoadFile()", ANSI_BLUE);
 
 	Bsp_Data bsp = (Bsp_Data) {0};
+
+	printf("lm_entry_size: %zu\n", sizeof(Lm_DecoupledEntry));
 	
 	FILE *pF = fopen(path, "rb");
 	if(!pF) {
@@ -222,9 +227,12 @@ void bsp_ParseFaces(Bsp_Data *bsp, FILE *pF) {
 
 	Bsp_Lump lump = bsp->header.lumps[LUMP_FACES];
 
+	fseek(pF, lump.f_offset, SEEK_SET);
 	bsp->num_faces = lump.f_length / sizeof(Bsp_Face);	
 	bsp->faces = (Bsp_Face*)calloc(bsp->num_faces, sizeof(Bsp_Face));
 	fread(bsp->faces, sizeof(Bsp_Face) * bsp->num_faces, 1, pF);
+
+	printf("num_faces: %d\n", bsp->num_faces);
 }
 
 // * NOTE:
@@ -303,11 +311,15 @@ void bsp_ParseModels(Bsp_Data *bsp, FILE *pF) {
 	printf("num_models: %d\n", bsp->num_models);
 }
 
+/*
 typedef void (*Bspx_ParseFunc)(Bsp_Data *bsp, FILE *pf);
 static const Bspx_ParseFunc bspx_parse_fn[] = {
 };
+*/
 
 void bsp_LoadExtra(Bsp_Data *bsp, FILE *pF) {
+	msg_Print("bsp_LoadExtra()", ANSI_BLUE);
+
 	// Seek to end of vanilla BSP file
 	i32 last_offset = 0;
 	for(u8 i = 0; i < BSP_NUM_LUMPS; i++) {
@@ -344,18 +356,23 @@ void bsp_LoadExtra(Bsp_Data *bsp, FILE *pF) {
 
 	if(lump_ids_map.find("RGBLIGHTING") != lump_ids_map.end())
 		bspx_ParseLightRGB(bsp, pF, &header->lumps[lump_ids_map["RGBLIGHTING"]]);
-	
+
+	if(lump_ids_map.find("LIGHTINGDIR") != lump_ids_map.end())
+		bspx_ParseLightDirs(bsp, pF, &header->lumps[lump_ids_map["LIGHTINGDIR"]]);
+
 	if(lump_ids_map.find("DECOUPLED_LM") != lump_ids_map.end())
 		bspx_ParseDecoupledLM(bsp, pF, &header->lumps[lump_ids_map["DECOUPLED_LM"]]);
 
-	if(lump_ids_map.find("BRUSHLIST") != lump_ids_map.end()) 
+	if(lump_ids_map.find("BRUSHLIST") != lump_ids_map.end())
 		bspx_ParseBrushList(bsp, pF, &header->lumps[lump_ids_map["BRUSHLIST"]]);
 }
 
 void bsp_UnloadExtra(Bsp_Data *bsp) {
 	if(bsp->bspx_lm.rgb)			free(bsp->bspx_lm.rgb);
+	if(bsp->bspx_lm.dirs)			free(bsp->bspx_lm.dirs);
 	if(bsp->bspx_lm.offsets)		free(bsp->bspx_lm.offsets);	
 	if(bsp->bspx_lm.entries)		free(bsp->bspx_lm.entries);
+	bspx_FreeBrushRefs(bsp);
 	bsp->bspx_lm = (Bspx_Lightmap) {0};
 	
 	if(bsp->brush_lists) {
@@ -374,49 +391,79 @@ void bsp_UnloadExtra(Bsp_Data *bsp) {
 
 		free(bsp->brush_lists);
 	}
-
-	if(bsp->brush_refs) {
-		for(u32 i = 0; i < bsp->num_nodes; i++) bsp->brush_refs[i].brushes.clear();
-		free(bsp->brush_refs);
-	} 
 }
 
+// Read brush list BSPX lump
 void bspx_ParseBrushList(Bsp_Data *bsp, FILE *pF, Bspx_Lump *lump) {
+	msg_Print("bspx_ParseBrushList()", ANSI_BLUE);
+
 	bsp->brush_lists = (BrushList*)calloc(bsp->num_models, sizeof(BrushList));
 	fseek(pF, lump->offset, SEEK_SET);
+
+	//bsp->brush_ref_lists = (LeafBrushRef*)calloc(bsp->num_leaves * bsp->num_models, sizeof(LeafBrushRef));
 
 	for(u32 i = 0; i < bsp->num_models; i++) {
 		BrushList *list = &bsp->brush_lists[i]; 
 
-		fread(&list->version, sizeof(i32), 1, pF);
-		fread(&list->model_id, sizeof(i32), 1, pF);
-		fread(&list->num_brushes, sizeof(i32), 1, pF);
-		fread(&list->num_planes, sizeof(i32), 1, pF);
+		fread(&list->version, sizeof(int), 1, pF);
+		fread(&list->model_id, sizeof(int), 1, pF);
+		fread(&list->num_brushes, sizeof(int), 1, pF);
+		fread(&list->num_planes, sizeof(int), 1, pF);
 
 		list->brushes = (Brush*)calloc(list->num_brushes, sizeof(Brush));
-		for(i32 j = 0; j < list->num_brushes; j++) {
+		for(int j = 0; j < list->num_brushes; j++) {
 			Brush *brush = &list->brushes[j];
 
 			fread(&brush->aabb, sizeof(BoundingBox), 1, pF); 
 			fread(&brush->contents, sizeof(i16), 1, pF);
 			fread(&brush->num_planes, sizeof(u16), 1, pF);
 		
-			brush->planes = (Bsp_Plane*)calloc(brush->num_planes, sizeof(Bsp_Plane));
-			fread(brush->planes, sizeof(Bsp_Plane) * brush->num_planes, 1, pF);
+			// Allocate memory for planes
+			// *NOTE:
+			// ericw-tools only exports non-axial planes so,
+			// additional memory is allocated to fit them when filled in later  
+			brush->planes = (Plane*)calloc(brush->num_planes + 6, sizeof(Plane));
+			// Copy plane data
+			fread(brush->planes, sizeof(Plane) * brush->num_planes, 1, pF);
+
+			// Handle axial planes
+			// *NOTE:
+			// Maybe unclear, but this function will create a set of six planes
+			// computed from a bounding box, then append/copy them to the pointer 
+			BoxToPlanes(brush->aabb, &brush->planes[brush->num_planes]);
+			brush->num_planes += 6;
 		}
+
+		bspx_MakeBrushRefs(bsp, i);
 	}
 }
 
 void bspx_ParseLightRGB(Bsp_Data *bsp, FILE *pF, Bspx_Lump *lump) {
+	msg_Print("bspx_ParseLightRGB()", ANSI_BLUE);
+
 	bsp->bspx_lm.rgb = (u8*)malloc(lump->length);
+	bsp->bspx_lm.rgb_size = lump->length;
 
 	fseek(pF, lump->offset, SEEK_SET);
 	fread(bsp->bspx_lm.rgb, lump->length, 1, pF);
 }
 
+void bspx_ParseLightDirs(Bsp_Data *bsp, FILE *pF, Bspx_Lump *lump) {
+	msg_Print("bspx_ParseLightDirs()", ANSI_BLUE);
+	return;
+
+	bsp->bspx_lm.dirs = (u8*)malloc(lump->length);
+	fseek(pF, lump->offset, SEEK_SET);
+	fread(bsp->bspx_lm.dirs, lump->length, 1, pF);
+}
+
 void bspx_ParseDecoupledLM(Bsp_Data *bsp, FILE *pF, Bspx_Lump *lump) {
+	msg_Print("bspx_ParseDecoupledLM()", ANSI_BLUE);
+
 	i32 num_entries = lump->length / sizeof(Lm_DecoupledEntry);
 	bsp->bspx_lm.entries = (Lm_DecoupledEntry*)calloc(num_entries, sizeof(Lm_DecoupledEntry));
+
+	printf("decouple_lm num_entries: %d\n", num_entries);
 
 	fseek(pF, lump->offset, SEEK_SET);
 	fread(bsp->bspx_lm.entries, sizeof(Lm_DecoupledEntry) * num_entries, 1, pF);
@@ -424,8 +471,8 @@ void bspx_ParseDecoupledLM(Bsp_Data *bsp, FILE *pF, Bspx_Lump *lump) {
 
 BoundingBox B32_ToBox(Bsp_AABB b32) {
 	return (BoundingBox) {
-		.min = (Vector3) { (float)b32.min[0], (float)b32.min[1], (float)b32.min[2] },
-		.max = (Vector3) { (float)b32.max[0], (float)b32.max[1], (float)b32.max[2] }
+		.min = (Vector3) { (float)b32.min[0], (float)b32.min[1], (float)b32.min[2], },
+		.max = (Vector3) { (float)b32.max[0], (float)b32.max[1], (float)b32.max[2], },
 	};
 }
 
@@ -441,24 +488,75 @@ Bsp_Hull bsp_BuildHull(Bsp_Data *bsp, i32 hull_id) {
 	return hull;
 }
 
-void bspx_MakeBrushRefs(Bsp_Data *bsp, u32 submodel) {
-	BrushList *brush_list = &bsp->brush_lists[submodel];
+void bspx_MakeBrushRefs(Bsp_Data *bsp, i32 model_id) {
+	char msg_str[64] = {0};
+	sprintf(msg_str, "bspx_MakeBrushRefs(%d)", model_id);
+	msg_Print(msg_str, ANSI_BLUE);
 
-	bsp->brush_refs = (BrushRef*)calloc(bsp->num_nodes, sizeof(BrushRef));
+	//bsp->brush_ref_lists = (LeafBrushRef*)calloc(bsp->num_leaves, sizeof(LeafBrushRef));
+	BrushList *brush_list = &bsp->brush_lists[model_id];
+	brush_list->refs = (LeafBrushRef*)calloc(bsp->num_leaves, sizeof(LeafBrushRef));
 
-	for(i32 j = 0; j < brush_list->num_brushes; j++) {
-		Brush *brush = &brush_list->brushes[j];
+	printf("checking %d brushes\n", brush_list->num_brushes);
 
-		for(u32 i = 0; i < bsp->num_nodes; i++) {
-			Bsp_Node *node = &bsp->nodes[i];
-			BoundingBox node_box = B32_ToBox(node->aabb);
+	for(u32 i = 1; i < bsp->num_leaves; i++) {
+		Bsp_Leaf *leaf = &bsp->leaves[i];
 
-			if(brush->contents != CONTENTS_SOLID) 				continue;	// Skip non-solid
-			if((node->children[0] ^ node->children[1]) > 0) 	continue;	// Skip branching nodes
-			if(!CheckCollisionBoxes(node_box, brush->aabb)) 	continue;	// Skip non-colliding
+		LeafBrushRef *ref = &brush_list->refs[i];
+		std::vector<i32> to_add;
+		
+		for(i32 j = 0; j < brush_list->num_brushes; j++) {
+			Brush *brush = &brush_list->brushes[j];
 
-			bsp->brush_refs[i].brushes.push_back(j);
+			if(!CheckCollisionBoxes(B32_ToBox(leaf->aabb), brush->aabb))
+				continue;
+
+			to_add.push_back(j);
+
+			/*
+			if(ref->cap_brushes + 1 >= ref->num_brushes) {
+				if(!ref->cap_brushes) {
+					ref->cap_brushes = 4;
+					ref->brushes = (i32*)malloc(sizeof(i32) * ref->cap_brushes);
+				} else {
+					ref->cap_brushes = ref->cap_brushes << 1;
+					ref->brushes = (i32*)realloc(ref->brushes, sizeof(i32) * ref->cap_brushes);
+				}
+			}
+
+			ref->brushes[ref->num_brushes++] = j;
+			*/
 		}
+
+		if(to_add.size() == 0)
+			continue;
+		
+		ref->num_brushes = (i32)to_add.size();
+		ref->brushes = (i32*)malloc(sizeof(i32) * to_add.size());
+		memcpy(ref->brushes, to_add.data(), sizeof(i32) * to_add.size());
+	}
+}
+
+void bspx_FreeBrushRefs(Bsp_Data *bsp) {
+	if(!bsp->brush_lists) return;
+
+	for(u32 i = 0; i < bsp->num_models; i++) {
+		BrushList *list = &bsp->brush_lists[i];
+		if(!list) continue;
+
+		if(list->brushes) free(list->brushes);	
+		if(list->refs) {
+			for(u32 j = 0; j < bsp->num_leaves; j++) {
+				LeafBrushRef *ref = &list->refs[i];	
+
+				if(ref->brushes)
+					free(ref->brushes);
+
+				*ref = (LeafBrushRef) {0};
+			}
+		}
+
+		*list = (BrushList) {0};
 	}
 }
 

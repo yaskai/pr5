@@ -6,11 +6,14 @@
 #include "pl_move.h"
 #include "common/bounds_defs.h"
 
-void player_Init(Entity *ent) {
+void player_Init(Entity *ent, SpawnPoint *spawn_point) {
 	Comp_Transform *ct = &ent->ct;
 
-	ct->pitch = 0, ct->yaw = 0, ct->roll = 0;
+	ct->position.z += 16.0f;
+
 	ct->forward = Vector3Zero();
+	ct->pitch = 0, ct->roll = 0;
+	ct->yaw = spawn_point->angle*DEG2RAD;
 
 	ct->bounds = (BoundingBox) { .min = Vector3Scale(BODY_MEDIUM, -0.5f), .max = Vector3Scale(BODY_MEDIUM, 0.5f) };
 	ct->bounds = BoxRecenter(ct->bounds, ct->position);
@@ -21,7 +24,7 @@ void player_Init(Entity *ent) {
 void player_Tick(Entity *ent, Ent_Handler *handler, Bsp_Data *bsp, float dt) {
 	Comp_Transform *ct = &ent->ct;
 
-	ct->bounds = BoxTranslate(ct->bounds, ct->position);
+	ct->bounds = BoxRecenter(ct->bounds, ct->position);
 	pm_Move(ct, bsp, handler, dt);
 }
 
@@ -39,8 +42,8 @@ void player_MouseLook(Entity *ent, float dt) {
 	ent->ct.pitch = Clamp(ent->ct.pitch - md.y, -PM_PITCH_MAX, PM_PITCH_MAX);
 
 	Vector3 look = Vector3Normalize( (Vector3) {
-		.x = cosf(ent->ct.yaw) 	* cosf(ent->ct.pitch),
-		.y = sinf(ent->ct.yaw) 	* cosf(ent->ct.pitch),
+		.x = cosf(ent->ct.yaw) * cosf(ent->ct.pitch),
+		.y = sinf(ent->ct.yaw) * cosf(ent->ct.pitch),
 		.z = sinf(ent->ct.pitch)
 	} );
 

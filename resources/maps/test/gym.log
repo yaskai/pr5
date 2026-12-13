@@ -1,107 +1,106 @@
----- qbspx / ericw-tools 2.0.0-alpha11 ----
+---- qbsp / ericw-tools 2.0.0-alpha11-9-g36eec1da ----
 
 --- Options Summary ---
-    "forcegoodtree" was set to "1" (from command line)
     "wrbrushes" was set to "1" (from command line)
 
-Input file: /home/kai/projects/pr5/resources/maps/test/gym.map
-Output file: /home/kai/projects/pr5/resources/maps/test/gym.bsp
+Input file: /home/kai/projects/pr5/resources/maps/test/./gym.map
+Output file: /home/kai/projects/pr5/resources/maps/test/./gym.bsp
 
 INFO: using built-in palette.
       7 entities
      17 unique textures
-     60 texinfos
-    388 unique planes
+     59 texinfos
+    386 unique planes
 
-INFO: world extents calculated to 7464 units
-    102 brushes
-    651 sides
+INFO: world extents calculated to 7496 units
+    101 brushes
+    645 sides
      28 side bevels
 
             0 texture frames added
 Processing hull 0...
      96 SOLID brushes
-      6 SKY brushes
-    102 brushes total
-    651 visible sides
-INFO: calculating BSP for 102 brushes with 651 sides
-    102 brushes
-    651 visible faces
-    388 nodes
-    388 expensive split nodes
-    389 leaves
-    128 SOLID leafs
-     29 SKY leafs
-    232 EMPTY leafs
-    389 leafs total
-    21 max tree height
-    12 avg tree height
-    1,874 tree portals
-    63 outside leaves
+      5 SKY brushes
+    101 brushes total
+    645 visible sides
+INFO: calculating BSP for 101 brushes with 645 sides
+    101 brushes
+    645 visible faces
+    2,038 nodes
+    1,452 expensive split nodes
+      586 mid-split nodes
+    2,039 leaves
+      796 SOLID leafs
+      205 SKY leafs
+    1,038 EMPTY leafs
+    2,039 leafs total
+    22 max tree height
+    15 avg tree height
+    7,960 tree portals
+    418 outside leaves
     0 detail filled leafs
-    102 brushes
-    324 visible faces
-    327 non-visible faces
-    434 nodes
-    112 non-visible nodes
-    434 expensive split nodes
-    435 leaves
-    141 SOLID leafs
-     43 SKY leafs
-    251 EMPTY leafs
-    435 leafs total
+    101 brushes
+    323 visible faces
+    322 non-visible faces
+    419 nodes
+     98 non-visible nodes
+    419 expensive split nodes
+    420 leaves
+    140 SOLID leafs
+     37 SKY leafs
+    243 EMPTY leafs
+    420 leafs total
     24 max tree height
     12 avg tree height
-    2,064 tree portals
-    88 outside leaves
+    1,993 tree portals
+    80 outside leaves
     0 detail filled leafs
-    2,064 tree portals
-    1,256 sides visible
-    687 makefaces
-    131 merged
+    1,993 tree portals
+    1,238 sides visible
+    678 makefaces
+    124 merged
     718 subdivided
     43 nodes pruned
-    206 player-occupiable leaves
-    206 clusters of leaves
-    569 vis portals
+    200 player-occupiable leaves
+    200 clusters of leaves
+    549 vis portals
     163 EMPTY leafs
-     43 SKY leafs
-    186 SOLID leafs
-    392 leafs total
+     37 SKY leafs
+    177 SOLID leafs
+    377 leafs total
     21 max tree height
-    11 avg tree height
-    1,037 edges added by tjunctions
-    1,197 faces optimized through MWT
-    3,483 triangles computed from MWT
-      282 faces created via optimization of MWT triangles
-    3,286 edges
-    1,522 faces
+    12 avg tree height
+    1,035 edges added by tjunctions
+    1,196 faces optimized through MWT
+    3,479 triangles computed from MWT
+      279 faces created via optimization of MWT triangles
+    3,280 edges
+    1,518 faces
 Processing hull 1...
 Processing hull 2...
-Processing hull 3...
-Writing gym.bsp as Quake BSP bsp29
-Wrote gym.bsp
+Writing ./gym.bsp as Quake BSP bsp29
+Wrote ./gym.bsp
 
 count   lump name    byte size 
       1 models               64
-    484 planes             9680
-   1717 vertexes          20604
-    391 nodes              9384
+    414 planes             8280
+   1715 vertexes          20580
+    376 nodes              9024
      49 texinfos           1960
-   1522 faces             30440
-   1374 clipnodes         10992
-    207 leafs              5796
-   1667 marksurfaces       3334
-   3287 edges             13148
-   6570 surfedges         26280
+   1518 faces             30360
+    961 clipnodes          7688
+    201 leafs              5628
+   1670 marksurfaces       3340
+   3281 edges             13124
+   6558 surfedges         26232
      17 textures        5334196
         lightdata             0
         visdata               0
-        entdata            1048
+        entdata            1026
 
 BSPX lump name   byte size 
-BRUSHLIST              3944
+BRUSHLIST              3916
 
-0.182s seconds elapsed
+1.170s seconds elapsed
 
 

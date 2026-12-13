@@ -18,7 +18,9 @@ typedef struct {
 float PlaneDistance(Vector3 point, Plane plane);
 u8 IntersectSegmentPlane(Vector3 a, Vector3 b, Plane plane, float *t, Vector3 *point);
 
-Plane *BoxToPlanes(BoundingBox aabb);
+Vector3 ClosestPointPlane(Vector3 q, Plane pl);
+
+void BoxToPlanes(BoundingBox aabb, Plane *ptr);
 
 // Triangle primitive
 typedef struct {
@@ -43,4 +45,8 @@ BoxPoints BoxGetPoints(BoundingBox aabb);
 // Collection of six normals for each face of a box (always the same but sometimes helpful shorthand) 
 typedef struct { Vector3 n[6]; } BoxNormals;
 BoxNormals BoxGetNormals();
+
+int IntersectSegmentHull(Vector3 p0, Vector3 p1, Plane *planes, u8 num_planes, float *t_in, float *t_out);
+
+float MinkowskiDiff(Vector3 normal, Vector3 extents);
 

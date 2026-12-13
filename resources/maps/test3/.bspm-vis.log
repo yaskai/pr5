@@ -1,0 +1,10 @@
+---- vis / ericw-tools 2.0.0-alpha11-9-g36eec1da ----
+
+--- Options Summary ---
+
+LoadBSPFile: '.bspm.bsp'
+************ ERROR ************
+LoadBSPFile: Unable to load ".bspm.bsp"
+
+
+

@@ -20,4 +20,5 @@ typedef struct {
 } Lightmap;
 
 Lightmap lm_Construct(Bsp_Data *bsp);
+void lm_Update(Lightmap *lm, Bsp_Data *bsp, double time);
 

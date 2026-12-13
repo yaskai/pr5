@@ -1,10 +1,12 @@
 #include <string.h>
 #include "geo.h"
+#include "message.h"
 #include "raylib.h"
 #include "raymath.h"
 #include "bsp_trace.h"
+#include "ent.h"
 
-i32 bsp_PointContents(Bsp_Hull *hull, int num, Vector3 point) {
+int bsp_PointContents(Bsp_Hull *hull, int num, Vector3 point) {
 	float d;
 	Bsp_ClipNode *node;
 	Bsp_Plane *plane;
@@ -86,6 +88,7 @@ bool bsp_RecursiveTraceEx(Bsp_Hull *hull, i32 node_num, float p1_frac, float p2_
 
 	if(t1 >= 0 && t2 >= 0)
 		return bsp_RecursiveTraceEx(hull, node->children[0], p1_frac, p2_frac, p1, p2, trace);
+
 	if(t1 < 0 && t2 < 0)
 		return bsp_RecursiveTraceEx(hull, node->children[1], p1_frac, p2_frac, p1, p2, trace);
 
@@ -154,5 +157,139 @@ bool bsp_RecursiveTraceEx(Bsp_Hull *hull, i32 node_num, float p1_frac, float p2_
 	trace->point = mid;
 
 	return false;
+}
+
+Clip_Trace Clip_TraceEmpty() {
+	Clip_Trace tr = (Clip_Trace) {0};
+	tr.best_t = 1.0f;
+
+	return tr;
+}
+
+void clip_TraceNode(Bsp_Data *bsp, Clip_Trace *tr, int node_num, int model_num, float t0, float t1, Vector3 p0, Vector3 p1, Vector3 ext) {
+	if(tr->best_t <= t0) return;	// Already hit something closer
+
+	if(node_num < 0) {
+		int leaf = ~node_num;
+
+		if(leaf)
+			clip_TraceLeaf(bsp, tr, leaf, model_num, t0, t1, p0, p1, ext);
+
+		return;
+	}
+
+	Bsp_Node *node = &bsp->nodes[node_num];
+	Bsp_Plane *pl = &bsp->planes[node->plane];
+	Vector3 norm = *(Vector3*)pl->normal;
+
+	float d0 = Vector3DotProduct(norm, p0) - pl->dist;	
+	float d1 = Vector3DotProduct(norm, p1) - pl->dist;	
+
+	float offset = MinkowskiDiff(norm, ext);
+
+	// Both in front
+	if(d0 >= offset && d1 >= offset) { 
+		clip_TraceNode(bsp, tr, node->children[0], model_num, t0, t1, p0, p1, ext); 
+		return;
+	}
+
+	// Both behind
+	if(d0 < -offset && d1 < -offset) {
+		clip_TraceNode(bsp, tr, node->children[1], model_num, t0, t1, p0, p1, ext);	
+		return;
+	}
+
+	int side = 0;
+	float near_f = 1.0f, far_f = 0.0f;
+
+	if(d0 < d1) {
+		side = 1;
+		near_f = (d0 - offset) / (d0 - d1);
+		far_f  = (d0 + offset) / (d0 - d1);
+	} else if (d0 > d1) {
+		near_f = (d0 + offset) / (d0 - d1);
+		far_f  = (d0 - offset) / (d0 - d1);
+	}
+
+	near_f = Clamp(near_f, 0.0f, 1.0f);
+	far_f = Clamp(far_f, 0.0f, 1.0f);
+
+	clip_TraceNode(bsp, tr, node->children[side], model_num, t0, Lerp(t0, t1, near_f), p0, Vector3Lerp(p0, p1, near_f), ext);
+	clip_TraceNode(bsp, tr, node->children[side^1], model_num, Lerp(t0, t1, far_f), t1, Vector3Lerp(p0, p1, far_f), p1, ext);
+}
+
+void clip_TraceLeaf(Bsp_Data *bsp, Clip_Trace *tr, int leaf_num, int model_num, float t0, float t1, Vector3 p0, Vector3 p1, Vector3 ext) {
+	LeafBrushRef *ref = &bsp->brush_lists[model_num].refs[leaf_num];
+
+	for(int i = 0; i < ref->num_brushes; i++) {
+		Brush *brush = &bsp->brush_lists[model_num].brushes[ref->brushes[i]];
+		clip_TraceBrush(bsp, tr, brush, ext);
+	}
+}
+
+#define CLIP_EPS (1e-2f)
+
+void clip_TraceBrush(Bsp_Data *bsp, Clip_Trace *tr, Brush *brush, Vector3 ext) {
+	float t_enter = -1.0f, t_exit = 1.0f;
+	Vector3 normal = Vector3Zero();	
+	bool starts_out = false;
+
+	for(int i = 0; i < brush->num_planes; i++) {
+		Plane *pl = &brush->planes[i]; 
+
+		float offset = MinkowskiDiff(pl->normal, ext);
+		float d0 = Vector3DotProduct(pl->normal, tr->p0) - pl->distance - offset;
+		float d1 = Vector3DotProduct(pl->normal, tr->p1) - pl->distance - offset;
+
+		if(d0 > 0) starts_out = true;
+		// Moving away outside, miss
+		if(d0 > 0 && (d1 >= CLIP_EPS || d1 >= d0)) 
+			return;
+		// Plane is never crossed
+		if(d0 <= 0 && d1 <= 0)
+			continue;
+
+		if(d0 > d1) {
+			float t = fmaxf((d0 - CLIP_EPS) / (d0 - d1), 0.0f);
+			if(t > t_enter) {
+				t_enter = t;
+				normal = pl->normal;
+			}
+		} else {
+			float t = (d0 + CLIP_EPS) / (d0 - d1);
+			if(t < t_exit) {
+				t_exit = t;
+			}
+		}
+	}
+
+	if(!starts_out) {
+		tr->start_solid = true;
+		return;
+	}
+
+	if(t_enter > -1.0f && t_enter < t_exit && t_enter < tr->best_t) {
+		tr->best_t = fmaxf(t_enter, 0.0f);
+		tr->normal = normal;
+	}
+}
+
+void clip_TraceWorld(Bsp_Data *bsp, Clip_Trace *tr, Vector3 p0, Vector3 p1, Vector3 ext) {
+	tr->p0 = p0, tr->p1 = p1;
+	float t0 = 0.0f, t1 = 1.0f;
+
+	for(int i = 0; i < bsp->num_models; i++) {
+		bool skip = false;
+
+		if(i > 0) {
+			Entity *ent = &ent_handler_GetInstance()->ents[bsp->brush_lists[i].ent];
+			if(ent->ct.flags & CT_NOCLIP) skip = true;
+		}
+
+		if(skip) continue;
+
+		Vector3 tr_start = p0, tr_dest = p1; 
+		clip_TraceNode(bsp, tr, bsp->models[i].head_nodes[0], i, t0, t1, tr_start, tr_dest, ext);
+	}
 }
 

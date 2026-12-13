@@ -1,5 +1,7 @@
 #include <cstdio>
 #include <stdint.h>
+#include "bsp_trace.h"
+#include "lit.h"
 #include "player.h"
 #include "raylib.h"
 #include "raymath.h"
@@ -15,9 +17,11 @@
 #include "cam.h"
 #include "r_skybox.h"
 #include "ui.h"
+#include "vis.h"
 
-#define CLIP_NEAR 	2.0
-#define CLIP_FAR 	40000.0
+#define CLIP_NEAR 	1.0
+//#define CLIP_FAR 	40000.0
+#define CLIP_FAR	20000.0
 
 Cam_Controller cc;
 r_Map rmap;
@@ -31,7 +35,7 @@ int fps_min = INT32_MAX, fps_max = 0;
 std::vector<int> fps_vals;
 int fps_avg;
 
-int pause_queue = 0;
+int pause_timer = 0;
 
 void log_Fps() {
 	int frame_sum = 0;
@@ -51,9 +55,12 @@ void game_Init(Game *game, Config *conf) {
 	// Set config pointer
 	game->conf = conf;
 
+	// Rendering setup:
+	// *
+	// Load buffer  
 	game_OpenDrawBuffer(game, conf_GetOptionValue("graphics:res_x"), conf_GetOptionValue("graphics:res_y")); 
-
-	// Init camera struct 
+	// *
+	// Initialize camera struct 
 	game->camera = (Camera3D) {
 		.position = (Vector3) { 0, 0, 0 },
 		.target = (Vector3) { -1, 0, 0 },
@@ -61,8 +68,11 @@ void game_Init(Game *game, Config *conf) {
 		.fovy = 90.0f,
 		.projection = CAMERA_PERSPECTIVE
 	};
-
+	// *
+	// Set clip planes
 	rlSetClipPlanes(CLIP_NEAR, CLIP_FAR);
+
+	rlSetLineWidth(2.0f);
 
 	// Input setup
 	game->input_handler = (InputHandler) {0};
@@ -70,13 +80,14 @@ void game_Init(Game *game, Config *conf) {
 
 	game->ent_handler = (Ent_Handler) {0};
 
+	// Initialize text font
 	const char *font_path = "resources/fonts/zed_mono.ttf";
 	font = LoadFontEx(font_path, 128, NULL, 0);
 	SetTextureFilter(font.texture, TEXTURE_FILTER_POINT);
-
+	// Initialize UI 
 	ui_Init(font);
-
-	skybox = skybox_Init("resources/skybox_02.png", 1024, 0);
+	// Initialize skybox 
+	skybox = skybox_Init("resources/skybox_05.png", 1024, 0);
 }
 
 void game_OpenDrawBuffer(Game *game, int width, int height) {
@@ -115,19 +126,20 @@ void cl_game_Update(Game *game, float dt) {
 		game->accumulator += dt;
 
 		while(game->accumulator >= TICK) {
-			cl_game_Tick(game, TICK);
+			if(!pause_timer) cl_game_Tick(game, TICK);
 			game->accumulator -= TICK;
 		}
 	}
 
 	float alpha = game->accumulator / TICK;
+	if(pause_timer) alpha = 0.0f;
 	game_Render(game, alpha);
 
-	if(game->flags & FLAG_PAUSE_REQUEST && !game->pause) {
-		pause_queue--;	
-		if(pause_queue <= 0) {
+	if((game->flags & FLAG_PAUSE_REQUEST) && !game->pause) {
+		pause_timer--;	
+		if(pause_timer <= 0) {
 			game->flags &= ~FLAG_PAUSE_REQUEST;
-			pause_queue = 0;
+			pause_timer = 0;
 			game_TogglePause(game);
 		}
 	}
@@ -166,9 +178,9 @@ void game_Render(Game *game, float alpha) {
 	BeginDrawing();
 	BeginTextureMode(game->buffer);
 	if(!game->pause) ClearBackground(BLACK);
+	//if(!game->pause) ClearBackground(MAGENTA);
 
 	game_Draw3D(game, alpha);
-	//game_Draw2D(game, alpha);
 
 	EndTextureMode();
 
@@ -193,8 +205,24 @@ void game_Draw3D(Game *game, float alpha) {
 
 	skybox_Render(&skybox);	
 
-	rmap.Draw(&game->bsp, game->camera.position);
+	rmap.Draw(&game->bsp, game->camera);
 	ent_Handler_Render(&game->ent_handler, alpha);
+
+	/*
+	for(int i = 0; i < game->bsp.brush_lists[0].num_brushes; i++) {
+		Brush *brush = &game->bsp.brush_lists[0].brushes[i];
+		DrawBoundingBox(brush->aabb, BLUE);
+	}
+	*/
+
+	/*
+	for(u32 i = 1; i < game->bsp.num_models; i++) {
+		for(int j = 0; j < game->bsp.brush_lists[i].num_brushes; j++) {
+			Brush *brush = &game->bsp.brush_lists[i].brushes[j];
+			DrawBoundingBox(brush->aabb, RED);
+		}
+	}
+	*/
 
 	EndMode3D();
 }
@@ -212,6 +240,9 @@ void game_Draw2D(Game *game, float alpha) {
 		ui_Label( (Rectangle) { 0, 0, 144, 32 }, "");
 		DrawTextEx(font, TextFormat("FPS: %d", fps), (Vector2) { 4, 1 }, 32, 1, RAYWHITE);
 	}
+
+	//int pl_leaf = vis_FindLeaf(&game->bsp, game->ent_handler.ents[game->ent_handler.cl_player_id].ct.position);
+	//DrawTextEx(font, TextFormat("leaf: %d", pl_leaf), (Vector2) { 4, 33 }, 32, 1, RAYWHITE);
 }
 
 void game_StartNew(Game *game) {
@@ -219,13 +250,13 @@ void game_StartNew(Game *game) {
 
 	game->state = STATE_MAIN;
 
-	game->bsp = bsp_LoadFile("resources/maps/test/gym.bsp");
+	game->bsp = bsp_LoadFile("resources/maps/test3/gym.bsp");
 
+	rmap.Build(&game->bsp);
 	ent_handler_Init(&game->ent_handler, &game->bsp);
 		
 	cc = cc_Init(&game->camera, game->ent_handler.cl_player_id);	
 
-	rmap.Build(&game->bsp);
 }
 
 void game_TogglePause(Game *game) {
@@ -238,7 +269,7 @@ void game_TogglePause(Game *game) {
 }
 
 void game_QueuePause(Game *game, int frames) {
-	pause_queue = frames;
+	pause_timer = frames;
 	game->flags |= FLAG_PAUSE_REQUEST;
 }
 

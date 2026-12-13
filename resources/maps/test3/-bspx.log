@@ -1,0 +1,102 @@
+---- qbsp / ericw-tools 2.0.0-alpha11-9-g36eec1da ----
+
+--- Options Summary ---
+
+Input file: /home/kai/projects/pr5/resources/maps/test/./gym.map
+Output file: /home/kai/projects/pr5/resources/maps/test/-bspx.bsp
+
+INFO: using built-in palette.
+      7 entities
+     17 unique textures
+     60 texinfos
+    388 unique planes
+
+INFO: world extents calculated to 7496 units
+    103 brushes
+    657 sides
+     28 side bevels
+
+            0 texture frames added
+Processing hull 0...
+     97 SOLID brushes
+      6 SKY brushes
+    103 brushes total
+    657 visible sides
+INFO: calculating BSP for 103 brushes with 657 sides
+    103 brushes
+    657 visible faces
+    1,905 nodes
+    1,374 expensive split nodes
+      531 mid-split nodes
+    1,906 leaves
+      778 SOLID leafs
+      258 SKY leafs
+      870 EMPTY leafs
+    1,906 leafs total
+    22 max tree height
+    15 avg tree height
+    7,514 tree portals
+    317 outside leaves
+    0 detail filled leafs
+    103 brushes
+    323 visible faces
+    334 non-visible faces
+    436 nodes
+    112 non-visible nodes
+    436 expensive split nodes
+    437 leaves
+    141 SOLID leafs
+     43 SKY leafs
+    253 EMPTY leafs
+    437 leafs total
+    24 max tree height
+    12 avg tree height
+    2,060 tree portals
+    89 outside leaves
+    0 detail filled leafs
+    2,060 tree portals
+    1,238 sides visible
+    679 makefaces
+    119 merged
+    718 subdivided
+    42 nodes pruned
+    207 player-occupiable leaves
+    207 clusters of leaves
+    569 vis portals
+    164 EMPTY leafs
+     43 SKY leafs
+    188 SOLID leafs
+    395 leafs total
+    21 max tree height
+    11 avg tree height
+    1,039 edges added by tjunctions
+    1,203 faces optimized through MWT
+    3,497 triangles computed from MWT
+      283 faces created via optimization of MWT triangles
+    3,297 edges
+    1,527 faces
+Processing hull 1...
+Processing hull 2...
+Writing -bspx.bsp as Quake BSP bsp29
+Wrote -bspx.bsp
+
+count   lump name    byte size 
+      1 models               64
+    413 planes             8260
+   1725 vertexes          20700
+    394 nodes              9456
+     49 texinfos           1960
+   1527 faces             30540
+   1039 clipnodes          8312
+    208 leafs              5824
+   1673 marksurfaces       3346
+   3298 edges             13192
+   6592 surfedges         26368
+     17 textures        5334196
+        lightdata             0
+        visdata               0
+        entdata            1049
+
+1.248s seconds elapsed
+
+

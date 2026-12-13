@@ -3,19 +3,24 @@
 #include "common/nums.h"
 #include "bsp.h"
 #include "raylib.h"
+#include <vector>
 
 enum ENTITY_TYPES : u16 {
-	ENT_WORLD	= 0, 
-	ENT_PLAYER	= 1,
+	ENT_WORLD			= 0, 
+	ENT_PLAYER			= 1,
+	ENT_TRIGGER_ZONE	= 2,
+	ENT_PLATFORM		= 3,
 };
 
 #define ENT_ACTIVE		0x01
 #define ENT_TRIGGERED	0x02
 
-// Base-data component
+// Base data component
 typedef struct {
 	char tag[64];			// Self tag
 	char trigger_tag[64];	// Tag of entity to trigger (if any) 
+
+	int bsp_model;
 
 	u16 id;
 	u16 ent_type;			// Type of this entity (player, ammo pickup, enemy, etc.)
@@ -25,8 +30,8 @@ typedef struct {
 } Comp_Data;
 
 // Flag for transorm component to use if character is crouching
-#define CT_CROUCH 0x01
-
+#define CT_NOCLIP	0x01
+#define CT_CROUCH 	0x02
 // Transform component
 typedef struct {
 	BoundingBox bounds;
@@ -64,9 +69,15 @@ typedef struct {
 } Comp_Health;
 
 typedef struct {
+	Model model;
+	
+} Comp_GfxData;
+
+typedef struct {
 	Comp_Data data;
 	Comp_Transform ct, ct_prev;
 	Comp_Health health;
+	Comp_GfxData gfx;
 
 } Entity;
 
@@ -76,13 +87,15 @@ typedef struct {
 
 	Vector3 origin;
 
-	i32 angle;
-	i32 bsp_model;
+	int angle;
+	int bsp_model;
+	int ent_type;
+
 	u16 id;
 	
 } SpawnPoint;
 
-SpawnPoint spawn_point_Make(Bsp_Entity *bsp_ent);
+SpawnPoint spawn_point_Make(Bsp_Data *bsp, Bsp_Entity *bsp_ent);
 
 typedef struct {
 	Entity *ents;		// Entity array
@@ -90,6 +103,8 @@ typedef struct {
 	u16 cl_player_id;	// Index of player entity controlled by client 
 	
 } Ent_Handler;
+
+Ent_Handler *ent_handler_GetInstance();
 
 void ent_handler_Init(Ent_Handler *handler, Bsp_Data *bsp);
 void ent_handler_Close(Ent_Handler *handler);

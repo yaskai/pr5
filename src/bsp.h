@@ -5,6 +5,7 @@
 #include <vector>
 #include "raylib.h"
 #include "common/nums.h"
+#include "geo.h"
 
 #define BSP_USE_VERSION	 29 
 #define BSP_NUM_LUMPS	 15 
@@ -85,13 +86,8 @@ typedef struct {
 typedef struct {
 	char name[16];		// Texture name
 
-	u32 width;
-	u32 height;
-
-	u32 offset1;
-	u32 offset2;
-	u32 offset4;
-	u32 offset8;
+	u32 width, height;
+	u32 offsets[4];
 
 } Bsp_Miptex;
 
@@ -151,9 +147,7 @@ typedef struct {
 
 	u16 texinfo;
 
-	u8 type_light;
-	u8 base_light;
-	u8 light[2];
+	u8 styles[4];
 	i32 lightmap;
 
 } Bsp_Face;
@@ -245,9 +239,16 @@ typedef struct {
 	i16 contents;
 
 	u16 num_planes;
-	Bsp_Plane *planes;
+	Plane *planes;
 
 } Brush;
+
+// Per-leaf brush list 
+typedef struct {
+	i32 *brushes;
+	i32 num_brushes;
+	
+} LeafBrushRef;
 
 typedef struct {
 	i32 version;
@@ -258,27 +259,25 @@ typedef struct {
 
 	i32 num_planes;
 
+	LeafBrushRef *refs;
+	i32 ent;
+
 } BrushList;
 
 typedef struct {
 	Lm_DecoupledEntry *entries;
 	i32 *offsets;
-	u8 *rgb;
+
+	u8 *rgb, *dirs;
+	int rgb_size;
 
 } Bspx_Lightmap;
-
-typedef struct {
-	//i32 *brushes;	
-	//i32 num_brushes;
-	std::vector<i32> brushes;
-
-} BrushRef; 
 
 typedef struct {
 	// header 
 	Bsp_Header header;
 	// **
-
+		
 	// entities
 	Bsp_Entity *entities;
 	u32 num_entities;
@@ -360,7 +359,7 @@ typedef struct {
 	Bspx_Lightmap bspx_lm;
 	BrushList *brush_lists;
 
-	BrushRef *brush_refs;
+	//LeafBrushRef *brush_ref_lists;
 
 } Bsp_Data;
 
@@ -388,6 +387,7 @@ void bsp_UnloadExtra(Bsp_Data *bsp);
 
 void bspx_ParseBrushList(Bsp_Data *bsp, FILE *pF, Bspx_Lump *lump);
 void bspx_ParseLightRGB(Bsp_Data *bsp, FILE *pF, Bspx_Lump *lump);
+void bspx_ParseLightDirs(Bsp_Data *bsp, FILE *pF, Bspx_Lump *lump);
 void bspx_ParseDecoupledLM(Bsp_Data *bsp, FILE *pF, Bspx_Lump *lump);
 
 // Convert Bsp_ABBB to Raylib bounding box
@@ -396,5 +396,6 @@ BoundingBox B32_ToBox(Bsp_AABB b32);
 // Create a bsp hull
 Bsp_Hull bsp_BuildHull(Bsp_Data *bsp, i32 hull_id);
 
-void bspx_MakeBrushRefs(Bsp_Data *bsp, u32 submodel);
+void bspx_MakeBrushRefs(Bsp_Data *bsp, i32 model_id);
+void bspx_FreeBrushRefs(Bsp_Data *bsp);
 

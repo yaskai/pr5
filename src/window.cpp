@@ -10,13 +10,13 @@ enum PLATFORMS : u8 {
 };
 
 u32 platform_flags[] = {
-	(0), 
+	(FLAG_BORDERLESS_WINDOWED_MODE | FLAG_MSAA_4X_HINT), 
 	(FLAG_BORDERLESS_WINDOWED_MODE | FLAG_WINDOW_MAXIMIZED),
 	(FLAG_FULLSCREEN_MODE), 
 	(FLAG_VSYNC_HINT),
 };
 static const u8 platform = LINUX;
-u32 window_flags = platform_flags[platform];	
+u32 window_flags = platform_flags[platform];
 
 // Open window instance
 void window_Open() {

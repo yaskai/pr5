@@ -77,7 +77,7 @@ void ui_CheckBox(Rectangle rect, const char *text, bool *val) {
 	Rectangle box = (Rectangle) {
 		.x = rect.x + rect.width,		// Set to the right of text 
 		.y = rect.y,				  
-		.width = rect.height,			// Width and height are uniform 
+		.width = rect.height,			// Width and height are the same to make a box 
 		.height = rect.height		
 	};
 

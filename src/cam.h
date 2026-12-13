@@ -5,7 +5,7 @@
 #include "ent.h"
 
 #define CAM_TILT_MAX	0.015f
-#define CAM_Z_OFFSET	56.0f
+#define CAM_Z_OFFSET	(76.0f * 0.5f)
 
 void cc_TriggerStepFrame();
 void cc_EndStepFrame();
@@ -30,5 +30,4 @@ typedef struct {
 Cam_Controller cc_Init(Camera3D *camera, u16 entity);
 
 void cc_Resolve(Cam_Controller *cc, Ent_Handler *ent_handler, float alpha);
-
 

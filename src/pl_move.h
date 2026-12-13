@@ -9,11 +9,11 @@
 
 #define PM_MAX_CLIPS 			4
 #define PM_MAX_BUMPS 			4
-#define PM_STOP_EPS 	 		0.001f
+#define PM_STOP_EPS 	 		0.1f
 
 #define PM_PITCH_MAX 			(89.0f * DEG2RAD)
 
-#define PM_FLOOR_NORM_Z 		0.7f
+#define PM_FLOOR_NORM_Z 		0.85f
 
 typedef struct {
 	Vector3 clips[PM_MAX_CLIPS];		// Normals of clipping planes hit during trace 

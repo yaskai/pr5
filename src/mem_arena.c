@@ -1,6 +1,10 @@
+#include <stdio.h>
 #include "mem_arena.h"
 
 Arena arena_Init(size_t capacity) {
+	float mb = (float)capacity / (1024.0f * 1024.04);
+	printf("arena capacity: %0.2fMB\n", mb);
+
 	return (Arena) {
 		.capacity = capacity,
 		.size = 0,

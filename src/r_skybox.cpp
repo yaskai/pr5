@@ -5,6 +5,7 @@
 #include "common/nums.h"
 
 // Generate cubemap texture from HDR texture
+/*
 static TextureCubemap GenTextureCubemap(Shader shader, Texture2D panorama, int size, int format) {
 	TextureCubemap cubemap = (TextureCubemap) {0};
 	
@@ -80,6 +81,7 @@ static TextureCubemap GenTextureCubemap(Shader shader, Texture2D panorama, int s
 
 	return cubemap;
 }
+*/
 
 Skybox skybox_Init(const char *img_path, int size, int format) {
 	Skybox skybox = (Skybox) {0};
@@ -92,7 +94,7 @@ Skybox skybox_Init(const char *img_path, int size, int format) {
 
 	Image img = LoadImage(img_path);
 	skybox.model.materials[0].maps[MATERIAL_MAP_CUBEMAP].texture = LoadTextureCubemap(img, CUBEMAP_LAYOUT_AUTO_DETECT); 
-	//SetTextureFilter(skybox.model.materials[0].maps[MATERIAL_MAP_CUBEMAP].texture, TEXTURE_FILTER_TRILINEAR);
+	SetTextureFilter(skybox.model.materials[0].maps[MATERIAL_MAP_CUBEMAP].texture, TEXTURE_FILTER_TRILINEAR);
 	skybox.model.materials[0].shader = skybox.shader;
 	UnloadImage(img);
 

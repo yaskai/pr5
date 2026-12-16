@@ -18,6 +18,7 @@ enum ACTION_IDS : u8 {
 	ACT_MOV_LEFT	= 3,
 	ACT_MOV_RIGHT	= 4,
 	ACT_JUMP		= 5,
+	ACT_CROUCH		= 6,
 };
 
 typedef struct {

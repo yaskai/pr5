@@ -1,0 +1,63 @@
+{
+	"0" : 
+	{
+		"is_special" : true,
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"1" : 
+	{
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"10" : 
+	{
+		"phong_angle" : 89.0
+	},
+	"11" : 
+	{
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"2" : 
+	{
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"3" : 
+	{
+		"is_special" : true,
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"4" : 
+	{
+		"is_special" : true,
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"5" : 
+	{
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"6" : 
+	{
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"7" : 
+	{
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"8" : 
+	{
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"9" : 
+	{
+		"phong_angle" : 89.0
+	}
+}

@@ -1,3 +1,5 @@
+#include <raylib.h>
+#include <raymath.h>
 #include <string.h>
 #include "geo.h"
 
@@ -74,6 +76,18 @@ BoundingBox BoxExpandToPoint(BoundingBox aabb, Vector3 point) {
 	return (BoundingBox) { .min = Vector3Min(aabb.min, point), .max = Vector3Max(aabb.max, point) };
 }
 
+// Create a bounding box at origin { 0, 0, 0 } from extents
+BoundingBox ExtentsToBox(Vector3 ext) {
+	Vector3 min = Vector3Scale(ext, -0.5f);
+	Vector3 max = Vector3Scale(ext,  0.5f);
+	return (BoundingBox) { .min = min, .max = max };
+}
+
+BoundingBox ExtentsToBoxAt(Vector3 ext, Vector3 point) {
+	BoundingBox box = ExtentsToBox(ext);
+	return BoxRecenter(box, point);
+}
+
 float BoxSurfaceArea(BoundingBox aabb) {
 	Vector3 d = Vector3Subtract(aabb.max, aabb.min); 
 	return 2.0f * (d.x * d.y + d.y * d.z + d.z * d.x);
@@ -145,5 +159,10 @@ int IntersectSegmentHull(Vector3 p0, Vector3 p1, Plane *planes, u8 num_planes, f
 float MinkowskiDiff(Vector3 normal, Vector3 extents) {
 	Vector3 h = Vector3Scale(extents, 0.5f);
 	return (fabsf(normal.x) * h.x + fabsf(normal.y) * h.y + fabsf(normal.z) * h.z);
+}
+
+// Convert Trenchbroom 'mangle' to pitch, yaw, roll vector
+Vector3 Tb_MangleToPYR(float p, float y, float r) {
+	return (Vector3) { -p*DEG2RAD, y*DEG2RAD, r*DEG2RAD };
 }
 

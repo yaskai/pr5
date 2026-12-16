@@ -19,6 +19,7 @@ void input_Init(InputHandler *input) {
 	input_CreateAction(ACT_MOV_BACK, 	KEY_S, 0);
 	input_CreateAction(ACT_MOV_RIGHT, 	KEY_D, 0);
 	input_CreateAction(ACT_JUMP,	KEY_SPACE, 0);	
+	input_CreateAction(ACT_CROUCH,		KEY_C, 0);	
 
 	action_map.reserve(input->num_actions);
 

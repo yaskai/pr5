@@ -9,13 +9,9 @@
 void player_Init(Entity *ent, SpawnPoint *spawn_point) {
 	Comp_Transform *ct = &ent->ct;
 
-	ct->position.z += 16.0f;
+	ct->position.z += 24.0f;
 
-	ct->forward = Vector3Zero();
-	ct->pitch = 0, ct->roll = 0;
-	ct->yaw = spawn_point->angle*DEG2RAD;
-
-	ct->bounds = (BoundingBox) { .min = Vector3Scale(BODY_MEDIUM, -0.5f), .max = Vector3Scale(BODY_MEDIUM, 0.5f) };
+	ct->bounds = ExtentsToBox(BODY_MEDIUM);
 	ct->bounds = BoxRecenter(ct->bounds, ct->position);
 
 	ct->velocity = Vector3Zero();
@@ -23,8 +19,6 @@ void player_Init(Entity *ent, SpawnPoint *spawn_point) {
 
 void player_Tick(Entity *ent, Ent_Handler *handler, Bsp_Data *bsp, float dt) {
 	Comp_Transform *ct = &ent->ct;
-
-	ct->bounds = BoxRecenter(ct->bounds, ct->position);
 	pm_Move(ct, bsp, handler, dt);
 }
 
@@ -33,6 +27,9 @@ void player_Render(Entity *ent, float alpha) {
 
 void player_Update(Entity *ent, float dt) {
 	player_MouseLook(ent, dt);
+
+	if(IsKeyPressed(KEY_SPACE))
+		ent->ct.flags |= CT_JUMP_REQ;
 }
 
 void player_MouseLook(Entity *ent, float dt) {

@@ -5,9 +5,10 @@
 #include "pl_move.h"
 #include "geo.h"
 #include "raymath.h"
+#include "common/bounds_defs.h"
 
 // Acceleration values
-#define PM_ACCEL_GROUND 	 	23.0f
+#define PM_ACCEL_GROUND 	 	20.0f
 #define PM_ACCEL_AIR		 	 4.0f
 
 // Friction values
@@ -15,16 +16,16 @@
 #define PM_FRICTION_AIR 	  	 2.11f
 
 // Speed values
-#define PM_SPEED_GROUND			500.0f
+#define PM_SPEED_GROUND			480.0f
 #define PM_SPEED_AIR			500.0f
 
 // Stair step height:
 // if player is grounded and movement obstructed by wall, 
 // trace will be moved up by (PM_STEP_Z) units on z axis. 
-#define PM_STEP_Z 				32.0f
+#define PM_STEP_Z 				16.0f
 
 #define PM_GRAVITY 				2500.0f
-#define PM_BASE_JUMP_FORCE		 650.0f
+#define PM_BASE_JUMP_FORCE		 600.0f
 
 // Remove a vector's z component
 Vector3 pm_ClipZ(Vector3 vec) { return Vector3Normalize((Vector3) { vec.x, vec.y, 0 }); }
@@ -61,7 +62,7 @@ void pm_Accelerate(Comp_Transform *ct, Vector3 wish_dir, float wish_speed, float
 	if(add_speed <= 0) return;
 
 	float accel_speed = accel * dt * wish_speed;
-	if(accel_speed >= add_speed) accel_speed = add_speed;
+	if(accel_speed > add_speed) accel_speed = add_speed;
 
 	ct->velocity = Vector3Add(ct->velocity, Vector3Scale(wish_dir, accel_speed));
 }
@@ -81,6 +82,7 @@ void pm_TraceMove(Bsp_Data *bsp, Comp_Transform *ct, Vector3 start, Vector3 wish
 	*pm = Pm_TraceDataEmpty();
 	pm->origin = start;
 	pm->start_vel = wish_vel;
+	Vector3 clip_base = wish_vel;
 
 	Vector3 dest = start, vel = wish_vel;
 	float t_remain = 1.0f;
@@ -95,31 +97,63 @@ void pm_TraceMove(Bsp_Data *bsp, Comp_Transform *ct, Vector3 start, Vector3 wish
 		Vector3 move = Vector3Scale(vel, t_remain*dt); 	
 
 		Clip_Trace tr = Clip_TraceEmpty();
-		//tr.p0 = dest;
-		//tr.p1 = Vector3Add(dest, move);	
-		//clip_TraceNode(bsp, &tr, bsp->models[0].head_nodes[0], 0, 0.0f, 1.0f, tr.p0, tr.p1, BoxExtents(ct->bounds));
-		clip_TraceWorld(bsp, &tr, dest, Vector3Add(dest, move), BoxExtents(ct->bounds));
+		clip_TraceWorld(bsp, &tr, dest, Vector3Add(dest, move), BoxExtents(ct->bounds), ct->trace_offset);
 
 		// Move destination forward
 		dest = Vector3Add(dest, Vector3Scale(move, tr.best_t));
 
 		// No obstruction, do full movement without clipping
 		if(tr.best_t >= 1.0f) break;
+		t_remain *= (1 - tr.best_t);
 
-		if(num_clips < PM_MAX_CLIPS) {
-			clips[num_clips++] = tr.normal;
-		} else 
-			break;
+		if(tr.best_t > 0.0f) {
+			clip_base = vel;
+			num_clips = 0;
+		}
+
+		if(num_clips >= PM_MAX_CLIPS) break;
+		clips[num_clips++] = tr.normal;
 		
 		// Clip against planes
+		/*
 		for(u8 j = 0; j < num_clips; j++) {
 			float into = Vector3DotProduct(vel, clips[j]);
 			if(into >= 0.0f) continue; 
 
-			pm_ClipVelocity(vel, clips[j], &vel, 1.001f);
+			pm_ClipVelocity(vel, clips[j], &vel, 1.01f);
+		}
+		*/
+
+		bool found = false;
+		for(u8 j = 0; j < num_clips && !found; j++) {
+			Vector3 test;
+			pm_ClipVelocity(clip_base, clips[j], &test, 1.001f);
+
+			found = true;
+			for(u8 k = 0; k < num_clips; k++) {
+				if(k != j && Vector3DotProduct(test, clips[k]) < 0.0f) { 
+					found = false;
+					break;
+				}
+			}
+
+			if(found) vel = test;
 		}
 
-		t_remain *= (1 - tr.best_t);
+		if(!found) {
+			if(num_clips != 2) {
+				vel = Vector3Zero();
+				break;
+			}
+
+			Vector3 dir = Vector3Normalize(Vector3CrossProduct(clips[0], clips[1]));
+			vel = Vector3Scale(dir, Vector3DotProduct(dir, vel));
+		}
+
+		if(Vector3DotProduct(vel, wish_vel) < 0.0f) {
+			vel = Vector3Zero();
+			break;
+		}
 	}
 	
 	pm->move_dist = Vector3Distance(start, dest);
@@ -132,10 +166,13 @@ void pm_TraceMove(Bsp_Data *bsp, Comp_Transform *ct, Vector3 start, Vector3 wish
 // Check if grounded
 bool pm_CheckGround(Comp_Transform *ct, Bsp_Data *bsp, Vector3 position) {
 	Clip_Trace tr = Clip_TraceEmpty();
-	//tr.p0 = ct->position;
-	//tr.p1 = Vector3Add(ct->position, Vector3Scale(WORLD_DOWN, 1.0f));
-	//clip_TraceNode(bsp, &tr, bsp->models[0].head_nodes[0], 0, 0.0f, 1.0f, tr.p0, tr.p1, BoxExtents(ct->bounds));
-	clip_TraceWorld(bsp, &tr, ct->position, Vector3Add(ct->position, Vector3Scale(WORLD_DOWN, 1.0f)), BoxExtents(ct->bounds));
+	clip_TraceWorld(bsp, &tr, ct->position, Vector3Add(ct->position, Vector3Scale(WORLD_DOWN, 1.0f)), BoxExtents(ct->bounds), ct->trace_offset);
+
+	/*
+	Vector3 feet = ct->position;
+	feet.z = ct->bounds.min.z;
+	clip_TraceWorld(bsp, &tr, feet, Vector3Add(feet, Vector3Scale(WORLD_DOWN, 1.0f)), Vector3Zero());
+	*/
 
 	/*
 	if(tr.best_t < 1.0f && tr.normal.z >= PM_FLOOR_NORM_Z) {
@@ -180,12 +217,8 @@ void pm_GroundMove(Comp_Transform *ct, Pm_TraceData *pm, Vector3 start, Vector3 
 	float dist_step = Vector2Distance( (Vector2) { base_pm.origin.x, base_pm.origin.y }, (Vector2) { step_pm.end_pos.x, step_pm.end_pos.y } );
 	
 	Clip_Trace tr = Clip_TraceEmpty();
-	Vector3 p0 = step_pm.end_pos;
-	Vector3 p1 = Vector3Add(p0, Vector3Scale(WORLD_DOWN, PM_STEP_Z));
-	//tr.p0 = p0;
-	//tr.p1 = p1;
-	//clip_TraceNode(bsp, &tr, bsp->models[0].head_nodes[0], 0, 0.0f, 1.0f, p0, p1, BoxExtents(ct->bounds));
-	clip_TraceWorld(bsp, &tr, p0, p1, BoxExtents(ct->bounds));
+	Vector3 p0 = step_pm.end_pos, p1 = Vector3Add(p0, Vector3Scale(WORLD_DOWN, PM_STEP_Z));
+	clip_TraceWorld(bsp, &tr, p0, p1, BoxExtents(ct->bounds), ct->trace_offset);
 	
 	bool use_step = (dist_step > dist_base);
 
@@ -194,10 +227,8 @@ void pm_GroundMove(Comp_Transform *ct, Pm_TraceData *pm, Vector3 start, Vector3 
 	if(tr.normal.z < 1.0f)
 		use_step = false;
 
-	/*
-	if(tr.start_solid && tr.all_solid) 
+	if(tr.start_solid && tr.end_solid)
 		use_step = false;
-	*/
 
 	if(!use_step) {
 		*pm = base_pm;
@@ -213,26 +244,15 @@ void pm_GroundMove(Comp_Transform *ct, Pm_TraceData *pm, Vector3 start, Vector3 
 	pm_TraceMove(bsp, ct, down_pm.origin, down_vel, &down_pm, 1);
 
 	float down_dist = Vector2Distance( (Vector2) { base_pm.origin.x, base_pm.origin.y }, (Vector2) { down_pm.end_pos.x, down_pm.end_pos.y } );
-	
-	/*
-	tr = Bsp_TraceDataEmpty();
-	p1 = step_pm.end_pos;
-	p2 = Vector3Add(p1, Vector3Scale(WORLD_DOWN, PM_STEP_Z));
-	bsp_RecursiveTraceEx(&bsp->hulls[1], bsp->hulls[1].first_clipnode, 0, 1, p1, p2, &tr);
-	*/
 
 	tr = Clip_TraceEmpty();
 	p0 = step_pm.end_pos;
 	p1 = Vector3Add(p0, Vector3Scale(WORLD_DOWN, PM_STEP_Z));
-	//tr.p0 = p0;
-	//tr.p1 = p1;
-	//clip_TraceNode(bsp, &tr, bsp->models[0].head_nodes[0], 0, 0.0f, 1.0f, p0, p1, BoxExtents(ct->bounds));
-	clip_TraceWorld(bsp, &tr, p0, p1, BoxExtents(ct->bounds));
+	clip_TraceWorld(bsp, &tr, p0, p1, BoxExtents(ct->bounds), ct->trace_offset);
 
 	bool use_down = false;
 	if(down_pm.fraction < 1.0f && (down_dist > dist_base + 0.001f) && (down_pm.end_pos.z > base_pm.end_pos.z + 0.1f)) use_down = true;
-	//if(tr.start_solid && tr.all_solid) use_down = false;
-	//if(tr.plane.normal[2] < 1.0f) use_down = false;
+	if(tr.start_solid && tr.end_solid) use_down = false;
 	if(tr.normal.z < 1.0f) use_down = false;
 
 	if(use_down) { 
@@ -257,13 +277,13 @@ void pm_ApplyGravity(Comp_Transform *ct, float dt) {
 		return;
 	}
 
-	float slope = (1.0f - (fabsf(ct->ground_normal.z - fabsf(ct->ground_normal.x + ct->ground_normal.y))));
-	if(ct->ground_normal.z == 0.0f) slope = 1.0f;
+	//float slope = (1.0f - (fabsf(ct->ground_normal.z - fabsf(ct->ground_normal.x + ct->ground_normal.y))));
+	//if(ct->ground_normal.z == 0.0f) slope = 1.0f;
 
-	ct->velocity.z -= (PM_GRAVITY * slope) * dt;
+	ct->velocity.z -= (PM_GRAVITY) * dt;
 }
 
-void pm_Friction(Comp_Transform *ct, float dt) {
+void pm_Friction(Comp_Transform *ct, Bsp_Data *bsp, float dt) {
 	float val = (ct->on_ground) ? PM_FRICTION_GROUND : PM_FRICTION_AIR;
 
 	Vector3 vel = ct->velocity;
@@ -271,11 +291,24 @@ void pm_Friction(Comp_Transform *ct, float dt) {
 
 	float speed = Vector3Length(vel);
 
-	if(speed < 0.01f) {
+	if(speed < 1.0f) {
 		ct->velocity.x = 0;
 		ct->velocity.y = 0;
 
 		return;
+	}
+
+	if(ct->on_ground) {
+		Vector3 start  = Vector3Add(ct->position, Vector3Scale(ct->velocity, 1.0f / 16.0f));
+		Vector3 dest = start; 
+		dest.z -= (PM_STEP_Z*4);
+
+		Clip_Trace tr = Clip_TraceEmpty();
+		clip_TraceWorld(bsp, &tr, start, dest, Vector3Zero(), ct->trace_offset);
+
+		if(tr.best_t == 1.0f) {
+			val *= 1.25f;
+		}
 	}
 
 	float remove = speed * val * dt;
@@ -313,15 +346,18 @@ void pm_Move(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, float dt) 
 	// Check if grounded
 	ct->on_ground = pm_CheckGround(ct, bsp, ct->position);
 
+	pm_UpdateCrouch(ct, bsp, handler, input);
+
 	// Calculate wish velocity
 	float wish_speed = (ct->on_ground) ? PM_SPEED_GROUND : PM_SPEED_AIR;
 	Vector3 wish_vel = Vector3Scale(wish_dir, wish_speed);
 
 	// Apply friction
-	pm_Friction(ct, dt);
+	pm_Friction(ct, bsp, dt);
 
 	// Accelerate
 	float accel = (ct->on_ground) ? PM_ACCEL_GROUND : PM_ACCEL_AIR;
+	if(ct->flags & CT_CROUCH) accel *= 0.25f;
 	pm_Accelerate(ct, wish_dir, wish_speed, accel, dt);
 
 	// Stop player from falling through ground
@@ -345,5 +381,60 @@ void pm_Move(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, float dt) 
 	// Update transform values 
 	ct->velocity = pm.end_vel;
 	ct->position = pm.end_pos;
+
+	ct->bounds = BoxRecenter(ct->bounds, ct->position);
+}
+
+bool pm_CheckCrouchCancel(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, Vector3 pos) {
+	Clip_Trace tr = Clip_TraceEmpty();
+	clip_TraceWorld(bsp, &tr, pos, Vector3Add(pos, WORLD_UP), BODY_MEDIUM, Vector3Zero());
+
+	if(tr.start_solid || tr.best_t < 1.0f)
+		return false;
+
+	return true;
+}
+
+void pm_UpdateCrouch(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, InputHandler *input) {
+	float half_diff = (BODY_MEDIUM.z - BODY_MEDIUM_CROUCH.z) * 0.5f;
+	bool crouch_requested = (input_GetActionState(ACT_CROUCH) == INPUT_DOWN);
+
+	// Crouch is ON
+	if(ct->flags & CT_CROUCH) {
+		// Important! Bring trace offset DOWN.
+		// If offset is zero while bounding box is half height, world traces will be incorrect an noclips happen  
+		ct->trace_offset.z = -half_diff;
+		ct->bounds = ExtentsToBoxAt(BODY_MEDIUM_CROUCH, ct->position);
+
+		// Check if stand possible when crouch key is up
+		if(!crouch_requested) {
+			if(pm_CheckCrouchCancel(ct, bsp, handler, ct->position)) {
+				// Reset comp_transform state for standing
+				ct->flags &= ~CT_CROUCH;								// unset flag
+				ct->trace_offset = Vector3Zero();						// zero out offset
+				ct->bounds = ExtentsToBoxAt(BODY_MEDIUM, ct->position);	// change to default aabb	
+				return;
+			}
+		}
+
+	// Crouch is OFF
+	} else {
+		// Toggle ON when key is down
+		if(crouch_requested) {
+			// Set crouch flag
+			ct->flags |= CT_CROUCH;
+			
+			// Push down to floor otherwise, player might fall through
+			Vector3 feet = (Vector3) { ct->position.x, ct->position.y, ct->position.z + half_diff };
+			Vector3 ext = (Vector3) { BODY_MEDIUM.x, BODY_MEDIUM.y, 0.0f };
+
+			Clip_Trace tr = Clip_TraceEmpty();
+			clip_TraceWorld(bsp, &tr, ct->position, feet, ext, ct->trace_offset);
+
+			if( (tr.start_solid || tr.best_t < 1.0f) && tr.point.z < ct->position.z ) {
+				ct->position.z = tr.point.z + BODY_MEDIUM.z;
+			}
+		}
+	}
 }
 

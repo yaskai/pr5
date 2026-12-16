@@ -2,11 +2,13 @@
 #include <cassert>
 #include <cstdlib>
 #include <cstring>
+#include <ratio>
 #include <string>
 #include <string.h>
 #include <unordered_map>
 #include <vector>
 #include "bsp.h"
+#include "common/nums.h"
 #include "lit.h"
 #include "message.h"
 #include "raylib.h"
@@ -233,6 +235,22 @@ void r_Map::Build(Bsp_Data *bsp) {
 
 	rbrushes = (r_Brush*)realloc(rbrushes, sizeof(r_Brush) * rbrush_count);
 	vis_list = (bool*)calloc(bsp->num_leaves, sizeof(bool));
+
+	// Sort render brushes by texture
+	// *NOTE:
+	// This is a tiny optimization.  
+	// I wasn't sure if it'd work since the draw step has to go through vis but, 
+	// measuring the amount of texture swaps per frame before and after shows that it's reduced after sorting.
+	for(u32 i = 0; i < rbrush_count; i++) {
+		for(u32 j = i + 1; j < rbrush_count; j++) {
+			if(rbrushes[i].model.materials[0].maps[0].texture.id < rbrushes[j].model.materials[0].maps[0].texture.id)
+				continue;
+
+			r_Brush temp_brush = rbrushes[i];
+			rbrushes[i] = rbrushes[j];
+			rbrushes[j] = temp_brush;
+		}
+	}
 }
 
 void r_Map::Unload() {
@@ -253,11 +271,20 @@ void r_Map::Unload() {
 	if(vis_list) free(vis_list);
 }
 
+void r_Map::Tick(Bsp_Data *bsp, Camera3D camera) {
+	lm_Update(&lm, bsp, GetTime());
+}
+
 void r_Map::Draw(Bsp_Data *bsp, Camera3D camera) {
 	UpdateVis(bsp, camera.position);
-	lm_Update(&lm, bsp, GetTime());
+	//lm_Update(&lm, bsp, GetTime());
 	
 	std::vector<u32> alpha_brushes;
+
+	int num_swaps = 0;
+
+	u32 draw_list[rbrush_count];
+	u32 list_count = 0;
 	
 	for(u32 i = 0; i < rbrush_count; i++) {
 		r_Brush *rbrush = &rbrushes[i];
@@ -273,9 +300,15 @@ void r_Map::Draw(Bsp_Data *bsp, Camera3D camera) {
 		}
 		// Render rbrush models
 		DrawModel(rbrush->model, Vector3Zero(), 1.0f, WHITE);
+
+		/*
+		if(i && rbrush->model.materials[0].maps[0].texture.id != rbrushes[i-1].model.materials->maps[0].texture.id) {
+			++num_swaps;
+		}
+		*/
 	}
 
-	rlDrawRenderBatchActive();
+	//rlDrawRenderBatchActive();
 
 	Vector3 cam_dir = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
 
@@ -287,11 +320,7 @@ void r_Map::Draw(Bsp_Data *bsp, Camera3D camera) {
 		alpha_brushes_sorted[i] = alpha_brushes[i];
 		
 		BoundingBox box = GetModelBoundingBox(rbrush->model);
-		Vector3 n = (Vector3) {
-			Clamp(camera.position.x, box.min.x, box.max.x),
-			Clamp(camera.position.y, box.min.y, box.max.y),
-			Clamp(camera.position.z, box.min.z, box.max.z)
-		};
+		Vector3 n = Vector3Clamp(camera.position, box.min, box.max);
 
 		denoms[i] = Vector3DotProduct(cam_dir, Vector3Subtract(n, camera.position));
 	}
@@ -317,9 +346,15 @@ void r_Map::Draw(Bsp_Data *bsp, Camera3D camera) {
 		u32 id = alpha_brushes_sorted[i];	
 		r_Brush *rbrush = &rbrushes[id];
 		DrawModel(rbrush->model, Vector3Zero(), 1.0f, WHITE);
+
+		if(i && rbrush->model.materials[0].maps[0].texture.id != rbrushes[i-1].model.materials->maps[0].texture.id) {
+			++num_swaps;
+		}
 	}
 	//rlEnableBackfaceCulling();
 	//rlEnableDepthMask();
+
+	//printf("%d\n", num_swaps);
 }
 
 void r_Map::UpdateVis(Bsp_Data *bsp, Vector3 camera_position) {
@@ -368,7 +403,7 @@ typedef struct {
 
 // This function is used to convert a full bsp model to Raylib model.
 // It's very similar to r_BspLeafToRenderBrushes().   
-// Useful for brush entities that will move around the world etc.
+// Useful for brush entities that will move around the world.
 Model r_BspModelToRenderModel(Bsp_Data *bsp, Lightmap *lm, i32 model_idx) {
 	Model _rmodel = (Model) {0}; 
 	_rmodel.transform = MatrixIdentity();

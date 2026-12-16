@@ -11,7 +11,6 @@
 	},
 	"10" : 
 	{
-		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"100" : 
@@ -21,32 +20,29 @@
 	},
 	"101" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"102" : 
 	{
-		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"103" : 
 	{
-		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"104" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"105" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"106" : 
 	{
-		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"107" : 
@@ -60,12 +56,10 @@
 	},
 	"109" : 
 	{
-		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"11" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"110" : 
@@ -75,17 +69,15 @@
 	},
 	"111" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"112" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"113" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"114" : 
@@ -95,17 +87,16 @@
 	},
 	"115" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"116" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"117" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"118" : 
@@ -135,37 +126,36 @@
 	},
 	"122" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"123" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"124" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"125" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"126" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"127" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"128" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"129" : 
@@ -175,17 +165,16 @@
 	},
 	"13" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"130" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"131" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"132" : 
@@ -205,21 +194,22 @@
 	},
 	"135" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"136" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"137" : 
 	{
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"138" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"139" : 
@@ -229,85 +219,91 @@
 	},
 	"14" : 
 	{
-		"is_special" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"140" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"141" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"142" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"143" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"144" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"145" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"146" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"147" : 
 	{
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"148" : 
 	{
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"149" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"15" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"150" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"151" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"152" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"153" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"154" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"155" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"156" : 
@@ -327,7 +323,6 @@
 	},
 	"159" : 
 	{
-		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"16" : 
@@ -342,7 +337,6 @@
 	},
 	"161" : 
 	{
-		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"162" : 
@@ -355,7 +349,7 @@
 	},
 	"164" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"165" : 
@@ -370,22 +364,19 @@
 	},
 	"167" : 
 	{
-		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"168" : 
 	{
-		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"169" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"17" : 
 	{
-		"is_special" : true,
 		"phong_angle" : 89.0
 	},
 	"170" : 
@@ -395,12 +386,12 @@
 	},
 	"171" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"172" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"173" : 
@@ -435,12 +426,11 @@
 	},
 	"179" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"18" : 
 	{
-		"minlight" : 0.0,
+		"is_special" : true,
 		"phong_angle" : 89.0
 	},
 	"180" : 
@@ -454,83 +444,86 @@
 	},
 	"182" : 
 	{
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"183" : 
 	{
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"184" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"185" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"186" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"187" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"188" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"189" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"19" : 
 	{
+		"is_special" : true,
 		"phong_angle" : 89.0
 	},
 	"190" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"191" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"192" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"193" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"194" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"195" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"196" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"197" : 
 	{
-		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"198" : 
@@ -540,7 +533,6 @@
 	},
 	"199" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"2" : 
@@ -550,22 +542,20 @@
 	},
 	"20" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"200" : 
 	{
-		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"201" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"202" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"203" : 
@@ -575,32 +565,31 @@
 	},
 	"204" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"205" : 
 	{
-		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"206" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"207" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"208" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"209" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"21" : 
@@ -609,17 +598,17 @@
 	},
 	"210" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"211" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"212" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"213" : 
@@ -634,7 +623,7 @@
 	},
 	"215" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"216" : 
@@ -644,17 +633,17 @@
 	},
 	"217" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"218" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"219" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"22" : 
@@ -669,6 +658,7 @@
 	},
 	"221" : 
 	{
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"222" : 
@@ -678,7 +668,7 @@
 	},
 	"223" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"224" : 
@@ -703,16 +693,17 @@
 	},
 	"228" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"229" : 
 	{
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"23" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"230" : 
@@ -732,16 +723,17 @@
 	},
 	"233" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"234" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"235" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"236" : 
@@ -756,17 +748,16 @@
 	},
 	"238" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"239" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"24" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"240" : 
@@ -786,7 +777,7 @@
 	},
 	"243" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"244" : 
@@ -796,7 +787,7 @@
 	},
 	"245" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"246" : 
@@ -816,12 +807,11 @@
 	},
 	"249" : 
 	{
-		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"25" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"250" : 
@@ -831,41 +821,42 @@
 	},
 	"251" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"252" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"253" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"254" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"255" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"256" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"257" : 
 	{
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"258" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"259" : 
@@ -875,77 +866,81 @@
 	},
 	"26" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"260" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"261" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"262" : 
 	{
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"263" : 
 	{
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"264" : 
 	{
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"265" : 
 	{
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"266" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"267" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"268" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"269" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"27" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"270" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"271" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"272" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"273" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"274" : 
@@ -960,19 +955,21 @@
 	},
 	"276" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"277" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"278" : 
 	{
-		"phong_angle" : 88.0
+		"phong_angle" : 89.0
 	},
 	"279" : 
 	{
-		"phong_angle" : 88.0
+		"phong_angle" : 89.0
 	},
 	"28" : 
 	{
@@ -981,28 +978,96 @@
 	},
 	"280" : 
 	{
-		"phong_angle" : 88.0
+		"phong_angle" : 89.0
 	},
 	"281" : 
 	{
-		"phong_angle" : 88.0
+		"phong_angle" : 89.0
 	},
 	"282" : 
 	{
-		"phong_angle" : 88.0
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
 	},
 	"283" : 
 	{
-		"phong_angle" : 88.0
+		"phong_angle" : 89.0
 	},
 	"284" : 
 	{
-		"phong_angle" : 88.0
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
 	},
-	"29" : 
+	"285" : 
 	{
 		"minlight" : 0.0,
 		"phong_angle" : 89.0
+	},
+	"286" : 
+	{
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"287" : 
+	{
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"288" : 
+	{
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"289" : 
+	{
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"29" : 
+	{
+		"phong_angle" : 89.0
+	},
+	"290" : 
+	{
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"291" : 
+	{
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"292" : 
+	{
+		"phong_angle" : 89.0
+	},
+	"293" : 
+	{
+		"phong_angle" : 89.0
+	},
+	"294" : 
+	{
+		"phong_angle" : 88.0
+	},
+	"295" : 
+	{
+		"phong_angle" : 88.0
+	},
+	"296" : 
+	{
+		"phong_angle" : 88.0
+	},
+	"297" : 
+	{
+		"phong_angle" : 88.0
+	},
+	"298" : 
+	{
+		"phong_angle" : 88.0
+	},
+	"299" : 
+	{
+		"phong_angle" : 88.0
 	},
 	"3" : 
 	{
@@ -1013,6 +1078,10 @@
 	{
 		"minlight" : 0.0,
 		"phong_angle" : 89.0
+	},
+	"300" : 
+	{
+		"phong_angle" : 88.0
 	},
 	"31" : 
 	{
@@ -1051,62 +1120,57 @@
 	},
 	"38" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"39" : 
 	{
-		"is_special" : true,
 		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"4" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"40" : 
 	{
-		"is_special" : true,
 		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"41" : 
 	{
-		"is_special" : true,
 		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"42" : 
 	{
-		"is_special" : true,
 		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"43" : 
 	{
-		"is_special" : true,
 		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"44" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"45" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"46" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"47" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"48" : 
@@ -1121,7 +1185,7 @@
 	},
 	"5" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"50" : 
@@ -1131,7 +1195,7 @@
 	},
 	"51" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"52" : 
@@ -1146,32 +1210,26 @@
 	},
 	"54" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"55" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"56" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"57" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"58" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"59" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"6" : 
@@ -1181,27 +1239,22 @@
 	},
 	"60" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"61" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"62" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"63" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"64" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"65" : 
@@ -1236,7 +1289,7 @@
 	},
 	"70" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"71" : 
@@ -1251,12 +1304,12 @@
 	},
 	"73" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"74" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"75" : 
@@ -1281,15 +1334,17 @@
 	},
 	"79" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"8" : 
 	{
-		"minlight" : 0.0,
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"80" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"81" : 
@@ -1304,7 +1359,7 @@
 	},
 	"83" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"84" : 
@@ -1314,10 +1369,12 @@
 	},
 	"85" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"86" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"87" : 
@@ -1332,12 +1389,11 @@
 	},
 	"89" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"9" : 
 	{
-		"is_special" : true,
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"90" : 
@@ -1347,15 +1403,17 @@
 	},
 	"91" : 
 	{
+		"no_shadow" : true,
 		"phong_angle" : 89.0
 	},
 	"92" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"93" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"94" : 
@@ -1365,6 +1423,7 @@
 	},
 	"95" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"96" : 
@@ -1373,16 +1432,16 @@
 	},
 	"97" : 
 	{
-		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"98" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"99" : 
 	{
-		"no_shadow" : true,
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	}
 }

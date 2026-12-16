@@ -1,0 +1,60 @@
+---- light / ericw-tools 2.0.0-alpha11-9-g36eec1da ----
+LoadBSPFile: './test4.bsp'
+BSP is version Quake BSP bsp29
+INFO: using built-in palette.
+Loading extended texinfo flags from ./test4.texinfo.json...
+Loading extended content flags from ./test4.content.json...
+2 entities read, 0 are lights.
+BSPX colored light output requested on command line.
+BSPX light directions output requested on command line.
+
+--- Options Summary ---
+    "dist" was set to "1.000000" (from map)
+    "anglescale" was set to "1.000000" (from map)
+    "light" was set to "0.000000" (from map)
+    "dirt" was set to "1" (from map)
+    "dirtdepth" was set to "128.000000" (from map)
+    "dirtscale" was set to "1.000000" (from map)
+    "minlight_dirt" was set to "1" (from command line)
+    "phong" was set to "1" (from map)
+    "bounce" was set to "2" (from map)
+    "bouncescale" was set to "2.000000" (from map)
+    "bouncecolorscale" was set to "1.000000" (from map)
+    "sunlight" was set to "200.000000" (from map)
+    "sunlight_color" was set to "255 224 219" (from map)
+    "sunlight2" was set to "300.000000" (from map)
+    "sunlight2_color" was set to "255 240 211" (from map)
+    "sunlight3" was set to "30.000000" (from map)
+    "sunlight3_color" was set to "255 240 211" (from map)
+    "sunlight_dirt" was set to "1.000000" (from map)
+    "sunlight2_dirt" was set to "1.000000" (from command line)
+    "sunlight_mangle" was set to "-0.081899635 -0.029809028 -0.9961947" (from map)
+    "sunlight_penumbra" was set to "2.000000" (from map)
+    "surflight_radiosity" was set to "1" (from map)
+    "soft" was set to "5" (from command line)
+    "extra" was set to "4" (from command line)
+    "world_units_per_luxel" was set to "16.000000" (from command line)
+
+Embree_TraceInit: Embree version: 4.5.0
+Embree_TraceInit: 
+	27 sky faces
+	125 solid faces
+	2 filtered faces
+	0 shadow-casting skip faces
+SetupLights: 0 initial lights
+SetupLights: 0 after surface lights
+SetupLights: 0 after jittering
+Final count: 0 lights, 194 suns in use.
+       48 dirtmap vectors
+0 surface light points in use.
+map uses color: true
+lightmap size (total): 155792
+Lighting Completed.
+
+DECOUPLED_LM BSPX lump written
+0 switchable light styles (32 max)
+Writing ./test4.bsp as Quake BSP bsp29
+0.303s seconds elapsed
+0 empty lightmaps
+
+

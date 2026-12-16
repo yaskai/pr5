@@ -9,7 +9,7 @@
 
 #define PM_MAX_CLIPS 			4
 #define PM_MAX_BUMPS 			4
-#define PM_STOP_EPS 	 		0.1f
+#define PM_STOP_EPS 	 		1e-6f
 
 #define PM_PITCH_MAX 			(89.0f * DEG2RAD)
 
@@ -36,14 +36,29 @@ typedef struct {
 } Pm_TraceData; 
 
 Vector3 pm_GetWishDir(Comp_Transform *ct, InputHandler *input);
-void pm_Accelerate(Comp_Transform *ct, Vector3 wish_dir, float wish_speed, float accel, float dt);
+
+void pm_Accelerate(Comp_Transform *ct, Vector3 wish_dir, float wish_speed, float accel, Vector3 *wish_vel, float dt);
+
 Pm_TraceData Pm_TraceDataEmpty();
+
 void pm_TraceMove(Bsp_Data *bsp, Comp_Transform *ct, Vector3 start, Vector3 wish_vel, Pm_TraceData *pm, float dt);
+
 bool pm_CheckGround(Comp_Transform *ct, Bsp_Data *bsp, Vector3 position);
-void pm_Friction(Comp_Transform *ct, float dt);
+
+void pm_Friction(Comp_Transform *ct, Bsp_Data *bsp, float dt);
+
 void pm_GroundMove(Comp_Transform *ct, Pm_TraceData *pm, Vector3 start, Vector3 wish_vel, Bsp_Data *bsp, float dt);
+
 void pm_ApplyGravity(Comp_Transform *ct, float dt);
+
 void pm_ClipVelocity(Vector3 in, Vector3 normal, Vector3 *out, float bounce);
+
 void pm_Jump(Comp_Transform *ct, InputHandler *input);
+
 void pm_Move(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, float dt);
+
+bool pm_CheckCrouch(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler);
+bool pm_CheckCrouchCancel(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, Vector3 pos);
+
+void pm_UpdateCrouch(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, InputHandler *input);
 

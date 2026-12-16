@@ -2,10 +2,12 @@
 
 #include "raylib.h"
 #include "common/nums.h"
+#include "common/bounds_defs.h"
 #include "ent.h"
 
 #define CAM_TILT_MAX	0.015f
-#define CAM_Z_OFFSET	(76.0f * 0.5f)
+//#define CAM_Z_OFFSET	(76.0f * 0.5f)
+#define CAM_Z_OFFSET	(BODY_MEDIUM.z * 0.5f)
 
 void cc_TriggerStepFrame();
 void cc_EndStepFrame();
@@ -21,6 +23,7 @@ typedef struct {
 
 	float z_curr, z_targ;
 	float z_speed;
+	float z_offset;
 
 	// Index of attached entity
 	u16 entity;

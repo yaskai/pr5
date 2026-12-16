@@ -1,0 +1,114 @@
+---- qbsp / ericw-tools 2.0.0-alpha11-9-g36eec1da ----
+
+--- Options Summary ---
+    "wrbrushes" was set to "1" (from command line)
+
+Input file: /home/kai/projects/pr5/resources/maps/test4/./test4.map
+Output file: /home/kai/projects/pr5/resources/maps/test4/./test4.bsp
+
+INFO: using built-in palette.
+     3 entities
+     6 unique textures
+    21 texinfos
+    74 unique planes
+
+INFO: world extents calculated to 9320 units
+     19 brushes
+    113 sides
+      9 side bevels
+
+            0 texture frames added
+Processing hull 0...
+     1 WINDOW | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL brushes
+    12 SOLID brushes
+     6 SKY brushes
+    19 brushes total
+    113 visible sides
+INFO: calculating BSP for 19 brushes with 113 sides
+     19 brushes
+    113 visible faces
+    197 nodes
+     54 expensive split nodes
+    143 mid-split nodes
+    198 leaves
+      1 WINDOW | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
+     32 SOLID leafs
+      5 SOLID | WINDOW | MIRROR_INSIDE_SET leafs
+     50 SKY leafs
+    110 EMPTY leafs
+    198 leafs total
+    17 max tree height
+    10 avg tree height
+    787 tree portals
+    81 outside leaves
+    0 detail filled leafs
+    19 brushes
+    61 visible faces
+    52 non-visible faces
+    105 nodes
+     42 non-visible nodes
+    105 expensive split nodes
+    106 leaves
+      1 WINDOW | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
+     31 SOLID leafs
+      6 SOLID | WINDOW | MIRROR_INSIDE_SET leafs
+     16 SKY leafs
+     52 EMPTY leafs
+    106 leafs total
+    16 max tree height
+    10 avg tree height
+    466 tree portals
+    32 outside leaves
+    0 detail filled leafs
+    466 tree portals
+    256 sides visible
+    156 makefaces
+     63 merged
+     51 subdivided
+    23 nodes pruned
+    37 player-occupiable leaves
+    35 clusters of leaves
+    79 vis portals
+fixing up cluster at 2609.4545454545455 1352 -469.704347826087
+     1 WINDOW | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
+    20 EMPTY leafs
+     5 SOLID | WINDOW | MIRROR_INSIDE_SET leafs
+    16 SKY leafs
+    41 SOLID leafs
+    83 leafs total
+    15 max tree height
+     9 avg tree height
+     98 edges added by tjunctions
+    121 faces optimized through MWT
+    343 triangles computed from MWT
+     30 faces created via optimization of MWT triangles
+    341 edges
+    154 faces
+Processing hull 1...
+Processing hull 2...
+Writing ./test4.bsp as Quake BSP bsp29
+Wrote ./test4.bsp
+
+count   lump name    byte size 
+      1 models               64
+     82 planes             1640
+    170 vertexes           2040
+     82 nodes              1968
+     12 texinfos            480
+    154 faces              3080
+    118 clipnodes           944
+     38 leafs              1064
+    185 marksurfaces        370
+    342 edges              1368
+    654 surfedges          2616
+      6 textures        1495460
+        lightdata             0
+        visdata               0
+        entdata             660
+
+BSPX lump name   byte size 
+BRUSHLIST               676
+
+0.023s seconds elapsed
+
+

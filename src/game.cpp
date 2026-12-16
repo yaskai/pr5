@@ -21,7 +21,7 @@
 
 #define CLIP_NEAR 	1.0
 //#define CLIP_FAR 	40000.0
-#define CLIP_FAR	20000.0
+#define CLIP_FAR	10000.0
 
 Cam_Controller cc;
 r_Map rmap;
@@ -87,7 +87,8 @@ void game_Init(Game *game, Config *conf) {
 	// Initialize UI 
 	ui_Init(font);
 	// Initialize skybox 
-	skybox = skybox_Init("resources/skybox_05.png", 1024, 0);
+	skybox = skybox_Init("resources/skybox/skybox_05.png", 2048, 0);
+	//skybox = skybox_Init("resources/skybox/skybox_01.png", 2048, 0);
 }
 
 void game_OpenDrawBuffer(Game *game, int width, int height) {
@@ -153,6 +154,10 @@ void cl_game_Tick(Game *game, float tick_dt) {
 		Entity *ent = &game->ent_handler.ents[i];
 		ent->ct_prev = ent->ct;
 	}
+
+	if(game->ent_handler.cl_player_id && !game->pause) { 
+		rmap.Tick(&game->bsp, game->camera);
+	}	
 
 	ent_handler_Tick(&game->ent_handler, &game->bsp, tick_dt);
 }
@@ -243,6 +248,9 @@ void game_Draw2D(Game *game, float alpha) {
 
 	//int pl_leaf = vis_FindLeaf(&game->bsp, game->ent_handler.ents[game->ent_handler.cl_player_id].ct.position);
 	//DrawTextEx(font, TextFormat("leaf: %d", pl_leaf), (Vector2) { 4, 33 }, 32, 1, RAYWHITE);
+
+	Entity *player_ent = &game->ent_handler.ents[game->ent_handler.cl_player_id];
+	DrawTextEx(font, TextFormat("%.0f", player_ent->ct.position.z), (Vector2) { 4, 66 }, 32, 1, MAGENTA);
 }
 
 void game_StartNew(Game *game) {
@@ -251,6 +259,7 @@ void game_StartNew(Game *game) {
 	game->state = STATE_MAIN;
 
 	game->bsp = bsp_LoadFile("resources/maps/test3/gym.bsp");
+	//game->bsp = bsp_LoadFile("resources/maps/test4/test4.bsp");
 
 	rmap.Build(&game->bsp);
 	ent_handler_Init(&game->ent_handler, &game->bsp);

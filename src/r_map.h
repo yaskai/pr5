@@ -30,7 +30,9 @@ public:
 	void Build(Bsp_Data *bsp);
 	void Unload();
 
+	void Tick(Bsp_Data *bsp, Camera3D camera);
 	void Draw(Bsp_Data *bsp, Camera3D camera);
+
 	void UpdateVis(Bsp_Data *bsp, Vector3 camera_position);
 
 	Lightmap lm;

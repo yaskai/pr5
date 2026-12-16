@@ -2,7 +2,7 @@
 
 #include "raylib.h"
 
-static TextureCubemap GenTextureCubemap(Shader shader, Texture2D panorama, int size, int format);
+//static TextureCubemap GenTextureCubemap(Shader shader, Texture2D panorama, int size, int format);
 
 typedef struct {
 	Model model;

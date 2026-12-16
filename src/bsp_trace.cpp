@@ -162,18 +162,32 @@ bool bsp_RecursiveTraceEx(Bsp_Hull *hull, i32 node_num, float p1_frac, float p2_
 Clip_Trace Clip_TraceEmpty() {
 	Clip_Trace tr = (Clip_Trace) {0};
 	tr.best_t = 1.0f;
+	tr.dist = -FLT_MAX;
 
 	return tr;
 }
 
-void clip_TraceNode(Bsp_Data *bsp, Clip_Trace *tr, int node_num, int model_num, float t0, float t1, Vector3 p0, Vector3 p1, Vector3 ext) {
+void clip_TraceNode(
+		Bsp_Data *bsp,
+		Clip_Trace *tr,
+		int node_num,
+		int model_num,
+		float t0,
+		float t1,
+		Vector3 p0,
+		Vector3 p1,
+		Vector3 ext,
+		Vector3 trace_offset
+		) 
+{
+
 	if(tr->best_t <= t0) return;	// Already hit something closer
 
 	if(node_num < 0) {
 		int leaf = ~node_num;
 
 		if(leaf)
-			clip_TraceLeaf(bsp, tr, leaf, model_num, t0, t1, p0, p1, ext);
+			clip_TraceLeaf(bsp, tr, leaf, model_num, t0, t1, p0, p1, ext, trace_offset);
 
 		return;
 	}
@@ -189,13 +203,13 @@ void clip_TraceNode(Bsp_Data *bsp, Clip_Trace *tr, int node_num, int model_num, 
 
 	// Both in front
 	if(d0 >= offset && d1 >= offset) { 
-		clip_TraceNode(bsp, tr, node->children[0], model_num, t0, t1, p0, p1, ext); 
+		clip_TraceNode(bsp, tr, node->children[0], model_num, t0, t1, p0, p1, ext, trace_offset); 
 		return;
 	}
 
 	// Both behind
 	if(d0 < -offset && d1 < -offset) {
-		clip_TraceNode(bsp, tr, node->children[1], model_num, t0, t1, p0, p1, ext);	
+		clip_TraceNode(bsp, tr, node->children[1], model_num, t0, t1, p0, p1, ext, trace_offset);	
 		return;
 	}
 
@@ -214,22 +228,34 @@ void clip_TraceNode(Bsp_Data *bsp, Clip_Trace *tr, int node_num, int model_num, 
 	near_f = Clamp(near_f, 0.0f, 1.0f);
 	far_f = Clamp(far_f, 0.0f, 1.0f);
 
-	clip_TraceNode(bsp, tr, node->children[side], model_num, t0, Lerp(t0, t1, near_f), p0, Vector3Lerp(p0, p1, near_f), ext);
-	clip_TraceNode(bsp, tr, node->children[side^1], model_num, Lerp(t0, t1, far_f), t1, Vector3Lerp(p0, p1, far_f), p1, ext);
+	clip_TraceNode(bsp, tr, node->children[side], model_num, t0, Lerp(t0, t1, near_f), p0, Vector3Lerp(p0, p1, near_f), ext, trace_offset);
+	clip_TraceNode(bsp, tr, node->children[side^1], model_num, Lerp(t0, t1, far_f), t1, Vector3Lerp(p0, p1, far_f), p1, ext, trace_offset);
 }
 
-void clip_TraceLeaf(Bsp_Data *bsp, Clip_Trace *tr, int leaf_num, int model_num, float t0, float t1, Vector3 p0, Vector3 p1, Vector3 ext) {
+void clip_TraceLeaf(
+		Bsp_Data *bsp,
+		Clip_Trace *tr,
+		int leaf_num,
+		int model_num,
+		float t0,
+		float t1,
+		Vector3 p0,
+		Vector3 p1,
+		Vector3 ext,
+		Vector3 trace_offset
+		) 
+{
 	LeafBrushRef *ref = &bsp->brush_lists[model_num].refs[leaf_num];
 
 	for(int i = 0; i < ref->num_brushes; i++) {
 		Brush *brush = &bsp->brush_lists[model_num].brushes[ref->brushes[i]];
-		clip_TraceBrush(bsp, tr, brush, ext);
+		clip_TraceBrush(bsp, tr, brush, ext, trace_offset);
 	}
 }
 
 #define CLIP_EPS (1e-2f)
 
-void clip_TraceBrush(Bsp_Data *bsp, Clip_Trace *tr, Brush *brush, Vector3 ext) {
+void clip_TraceBrush(Bsp_Data *bsp, Clip_Trace *tr, Brush *brush, Vector3 ext, Vector3 trace_offset) {
 	float t_enter = -1.0f, t_exit = 1.0f;
 	Vector3 normal = Vector3Zero();	
 	bool starts_out = false;
@@ -243,8 +269,10 @@ void clip_TraceBrush(Bsp_Data *bsp, Clip_Trace *tr, Brush *brush, Vector3 ext) {
 
 		if(d0 > 0) starts_out = true;
 		// Moving away outside, miss
-		if(d0 > 0 && (d1 >= CLIP_EPS || d1 >= d0)) 
+		if(d0 > 0 && (d1 >= CLIP_EPS || d1 >= d0)) {
+			tr->end_solid = false;
 			return;
+		}
 		// Plane is never crossed
 		if(d0 <= 0 && d1 <= 0)
 			continue;
@@ -271,10 +299,18 @@ void clip_TraceBrush(Bsp_Data *bsp, Clip_Trace *tr, Brush *brush, Vector3 ext) {
 	if(t_enter > -1.0f && t_enter < t_exit && t_enter < tr->best_t) {
 		tr->best_t = fmaxf(t_enter, 0.0f);
 		tr->normal = normal;
+		tr->end_solid = true;
+
+		Vector3 dir = Vector3Subtract(tr->p1, tr->p0);
+		tr->point = Vector3Add(tr->p0, Vector3Scale(dir, tr->best_t));
+		tr->dist = Vector3Distance(tr->p0, tr->p1);
 	}
 }
 
-void clip_TraceWorld(Bsp_Data *bsp, Clip_Trace *tr, Vector3 p0, Vector3 p1, Vector3 ext) {
+void clip_TraceWorld(Bsp_Data *bsp, Clip_Trace *tr, Vector3 p0, Vector3 p1, Vector3 ext, Vector3 trace_offset) {
+	p0 = Vector3Add(p0, trace_offset);
+	p1 = Vector3Add(p1, trace_offset);
+
 	tr->p0 = p0, tr->p1 = p1;
 	float t0 = 0.0f, t1 = 1.0f;
 
@@ -289,7 +325,7 @@ void clip_TraceWorld(Bsp_Data *bsp, Clip_Trace *tr, Vector3 p0, Vector3 p1, Vect
 		if(skip) continue;
 
 		Vector3 tr_start = p0, tr_dest = p1; 
-		clip_TraceNode(bsp, tr, bsp->models[i].head_nodes[0], i, t0, t1, tr_start, tr_dest, ext);
+		clip_TraceNode(bsp, tr, bsp->models[i].head_nodes[0], i, t0, t1, tr_start, tr_dest, ext, trace_offset);
 	}
 }
 

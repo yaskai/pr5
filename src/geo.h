@@ -36,6 +36,9 @@ BoundingBox BoxEmpty();
 BoundingBox BoxRecenter(BoundingBox aabb, Vector3 point);
 BoundingBox BoxTranslate(BoundingBox aabb, Vector3 v);
 BoundingBox BoxExpandToPoint(BoundingBox aabb, Vector3 point);
+BoundingBox ExtentsToBox(Vector3 ext);
+BoundingBox ExtentsToBoxAt(Vector3 ext, Vector3 point);
+
 float BoxSurfaceArea(BoundingBox aabb);
 
 // Collection of the eight vertices that make a box
@@ -49,4 +52,7 @@ BoxNormals BoxGetNormals();
 int IntersectSegmentHull(Vector3 p0, Vector3 p1, Plane *planes, u8 num_planes, float *t_in, float *t_out);
 
 float MinkowskiDiff(Vector3 normal, Vector3 extents);
+
+// Convert Trenchbroom 'mangle' to pitch, yaw, roll vector
+Vector3 Tb_MangleToPYR(float p, float y, float r);
 

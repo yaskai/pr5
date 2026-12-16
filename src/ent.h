@@ -30,8 +30,10 @@ typedef struct {
 } Comp_Data;
 
 // Flag for transorm component to use if character is crouching
-#define CT_NOCLIP	0x01
-#define CT_CROUCH 	0x02
+#define CT_NOCLIP		0x01
+#define CT_CROUCH_REQ 	0x02
+#define CT_CROUCH	 	0x04
+#define CT_JUMP_REQ		0x08
 // Transform component
 typedef struct {
 	BoundingBox bounds;
@@ -43,8 +45,14 @@ typedef struct {
 	Vector3 forward;
 	Vector3 ground_normal;
 	Vector3 wish_dir;
+	Vector3 trace_offset;
 
 	float pitch, yaw, roll;
+
+	// Extra variables for rotation control:
+	// used to rotate thing's in place on their forward axis (eg. fan brush entities)
+	float rot_angle;
+	float rot_speed;
 
 	bool on_ground;
 
@@ -90,6 +98,8 @@ typedef struct {
 	int angle;
 	int bsp_model;
 	int ent_type;
+
+	float pitch, yaw, roll;
 
 	u16 id;
 	

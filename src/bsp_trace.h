@@ -36,15 +36,55 @@ typedef struct {
 	Vector3 normal;
 
 	float best_t;			// 1.0f = no hit
+	float dist;
 	
 	bool start_solid;
+	bool end_solid;
 
 } Clip_Trace;
 
 Clip_Trace Clip_TraceEmpty();
 
-void clip_TraceNode(Bsp_Data *bsp, Clip_Trace *tr, int node_num, int model_num, float t0, float t1, Vector3 p0, Vector3 p1, Vector3 ext);
-void clip_TraceLeaf(Bsp_Data *bsp, Clip_Trace *tr, int leaf_num, int model_num, float t0, float t1, Vector3 p0, Vector3 p1, Vector3 ext);
-void clip_TraceBrush(Bsp_Data *bsp, Clip_Trace *tr, Brush *brush, Vector3 ext);
-void clip_TraceWorld(Bsp_Data *bsp, Clip_Trace *tr, Vector3 p0, Vector3 p1, Vector3 ext);
+void clip_TraceNode(
+		Bsp_Data *bsp,
+		Clip_Trace *tr,
+		int node_num,
+		int model_num,
+		float t0,
+		float t1,
+		Vector3 p0,
+		Vector3 p1,
+		Vector3 ext,
+		Vector3 offset
+		);
+
+void clip_TraceLeaf(
+		Bsp_Data *bsp,
+		Clip_Trace *tr,
+		int leaf_num,
+		int model_num,
+		float t0,
+		float t1,
+		Vector3 p0,
+		Vector3 p1,
+		Vector3 ext,
+		Vector3 offset
+		);
+
+void clip_TraceBrush(
+		Bsp_Data *bsp,
+		Clip_Trace *tr,
+		Brush *brush,
+		Vector3 ext,
+		Vector3 offset
+		);
+
+void clip_TraceWorld(
+		Bsp_Data *bsp,
+		Clip_Trace *tr,
+		Vector3 p0,
+		Vector3 p1,
+		Vector3 ext,
+		Vector3 offset
+		);
 

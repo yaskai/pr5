@@ -24,8 +24,10 @@ void cc_Resolve(Cam_Controller *cc, Ent_Handler *ent_handler, float alpha) {
 	float t = GetTime();
 	
 	// Camera walk bobbing:
+	float bob_speed = (ent->ct.flags & CT_CROUCH) ? 15.0f : 17.5f;
+	float bob_scale = (ent->ct.flags & CT_CROUCH) ? 0.35f : 0.65f;
 	if(Vector3Length(h_vel) >= 1.0f && ent->ct.on_ground)
-		cc->bob += (sinf(t * 20) * 0.75f) * dt*50;
+		cc->bob += (sinf(t * bob_speed) * bob_scale) * dt*50;
 	else
 		cc->bob = Lerp(cc->bob, cc->bob * 0.5f, dt*50);
 
@@ -39,9 +41,10 @@ void cc_Resolve(Cam_Controller *cc, Ent_Handler *ent_handler, float alpha) {
 	// value will always be 0 or 1 so either enabled/disabled...
 	denom *= conf_GetOptionValue("graphics:camera_tilt");
 
+	float tilt_max = (ent->ct.flags & CT_CROUCH) ? CAM_TILT_MAX * 0.5f : CAM_TILT_MAX;
 	if(fabsf(denom) >= 0.65f && Vector3Length(h_vel) >= 1.0f) {
 		cc->tilt += denom * dt;
-		cc->tilt = Clamp(cc->tilt, -CAM_TILT_MAX, CAM_TILT_MAX);
+		cc->tilt = Clamp(cc->tilt, -tilt_max, tilt_max);
 		
 		Vector3 tilt_targ = Vector3RotateByAxisAngle(WORLD_UP, ent->ct.forward, cc->tilt);
 		cc->camera->up = Vector3Lerp(cc->camera->up,tilt_targ, dt*20);
@@ -52,7 +55,11 @@ void cc_Resolve(Cam_Controller *cc, Ent_Handler *ent_handler, float alpha) {
 	} 
 
 	// Smooth z axis position setting:
-	cc->z_targ = ent->ct.position.z + CAM_Z_OFFSET;
+	//cc->z_targ = ent->ct.position.z + CAM_Z_OFFSET;
+	
+	float z_ofs = (ent->ct.flags & CT_CROUCH) ? 0.0f : CAM_Z_OFFSET;
+
+	cc->z_targ = ent->ct.position.z + z_ofs;
 	cc->z_curr = Lerp(cc->z_curr, cc->z_targ, dt * cc->z_speed);
 
 	Vector3 origin = ent->ct_prev.position, target = ent->ct.position;

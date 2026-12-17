@@ -12,14 +12,14 @@ int mouse_lock = 0;
 void input_Init(InputHandler *input) {
 	ptr_input_self = input;
 
-	input->mouse_sensitivity = (float)conf_GetOptionValue("input:ms") * 0.000001f;
+	input->mouse_sensitivity = (float)conf_GetOptionValue("input:ms") * 1e-6f;
 
-	input_CreateAction(ACT_MOV_FWD, 	KEY_W, 0);
-	input_CreateAction(ACT_MOV_LEFT,	KEY_A, 0);
-	input_CreateAction(ACT_MOV_BACK, 	KEY_S, 0);
-	input_CreateAction(ACT_MOV_RIGHT, 	KEY_D, 0);
-	input_CreateAction(ACT_JUMP,	KEY_SPACE, 0);	
-	input_CreateAction(ACT_CROUCH,		KEY_C, 0);	
+	input_CreateAction(ACT_MOV_FWD, 		KEY_W, 0);
+	input_CreateAction(ACT_MOV_LEFT,		KEY_A, 0);
+	input_CreateAction(ACT_MOV_BACK, 		KEY_S, 0);
+	input_CreateAction(ACT_MOV_RIGHT, 		KEY_D, 0);
+	input_CreateAction(ACT_JUMP,		KEY_SPACE, 0);	
+	input_CreateAction(ACT_CROUCH,			KEY_C, 0);	
 
 	action_map.reserve(input->num_actions);
 

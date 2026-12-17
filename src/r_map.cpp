@@ -281,10 +281,7 @@ void r_Map::Draw(Bsp_Data *bsp, Camera3D camera) {
 	
 	std::vector<u32> alpha_brushes;
 
-	int num_swaps = 0;
-
-	u32 draw_list[rbrush_count];
-	u32 list_count = 0;
+	//int num_swaps = 0;
 	
 	for(u32 i = 0; i < rbrush_count; i++) {
 		r_Brush *rbrush = &rbrushes[i];
@@ -346,10 +343,11 @@ void r_Map::Draw(Bsp_Data *bsp, Camera3D camera) {
 		u32 id = alpha_brushes_sorted[i];	
 		r_Brush *rbrush = &rbrushes[id];
 		DrawModel(rbrush->model, Vector3Zero(), 1.0f, WHITE);
-
+		/*
 		if(i && rbrush->model.materials[0].maps[0].texture.id != rbrushes[i-1].model.materials->maps[0].texture.id) {
 			++num_swaps;
 		}
+		*/
 	}
 	//rlEnableBackfaceCulling();
 	//rlEnableDepthMask();

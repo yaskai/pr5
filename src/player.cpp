@@ -5,14 +5,13 @@
 #include "player.h"
 #include "pl_move.h"
 #include "common/bounds_defs.h"
+#include "game.h"
 
 void player_Init(Entity *ent, SpawnPoint *spawn_point) {
 	Comp_Transform *ct = &ent->ct;
 
-	ct->position.z += 24.0f;
-
-	ct->bounds = ExtentsToBox(BODY_MEDIUM);
-	ct->bounds = BoxRecenter(ct->bounds, ct->position);
+	//ct->position.z += 24.0f;
+	ct->bounds = ExtentsToBoxAt(BODY_MEDIUM, ct->position);
 
 	ct->velocity = Vector3Zero();
 }
@@ -28,8 +27,10 @@ void player_Render(Entity *ent, float alpha) {
 void player_Update(Entity *ent, float dt) {
 	player_MouseLook(ent, dt);
 
-	if(IsKeyPressed(KEY_SPACE))
-		ent->ct.flags |= CT_JUMP_REQ;
+	if(input_GetActionState(ACT_JUMP) == INPUT_PRESSED) {
+		//ent->ct.flags |= CT_JUMP_REQ;
+		ent->ct.jump_timer = 10;
+	}
 }
 
 void player_MouseLook(Entity *ent, float dt) {

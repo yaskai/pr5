@@ -249,8 +249,8 @@ void game_Draw2D(Game *game, float alpha) {
 	//int pl_leaf = vis_FindLeaf(&game->bsp, game->ent_handler.ents[game->ent_handler.cl_player_id].ct.position);
 	//DrawTextEx(font, TextFormat("leaf: %d", pl_leaf), (Vector2) { 4, 33 }, 32, 1, RAYWHITE);
 
-	Entity *player_ent = &game->ent_handler.ents[game->ent_handler.cl_player_id];
-	DrawTextEx(font, TextFormat("%.0f", player_ent->ct.position.z), (Vector2) { 4, 66 }, 32, 1, MAGENTA);
+	//Entity *player_ent = &game->ent_handler.ents[game->ent_handler.cl_player_id];
+	//DrawTextEx(font, TextFormat("%.0f", player_ent->ct.position.z), (Vector2) { 4, 66 }, 32, 1, MAGENTA);
 }
 
 void game_StartNew(Game *game) {
@@ -265,7 +265,6 @@ void game_StartNew(Game *game) {
 	ent_handler_Init(&game->ent_handler, &game->bsp);
 		
 	cc = cc_Init(&game->camera, game->ent_handler.cl_player_id);	
-
 }
 
 void game_TogglePause(Game *game) {

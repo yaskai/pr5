@@ -37,8 +37,8 @@ BSPX light directions output requested on command line.
 
 Embree_TraceInit: Embree version: 4.5.0
 Embree_TraceInit: 
-	128 sky faces
-	3065 solid faces
+	110 sky faces
+	3209 solid faces
 	8 filtered faces
 	0 shadow-casting skip faces
 SetupLights: 16 initial lights
@@ -48,13 +48,13 @@ Final count: 16 lights, 194 suns in use.
        48 dirtmap vectors
 0 surface light points in use.
 map uses color: true
-lightmap size (total): 2094540
+lightmap size (total): 2304708
 Lighting Completed.
 
 DECOUPLED_LM BSPX lump written
 0 switchable light styles (32 max)
 Writing ./gym.bsp as Quake BSP bsp29
-10.211s seconds elapsed
+10.366s seconds elapsed
 0 empty lightmaps
 
 

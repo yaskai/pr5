@@ -3,6 +3,7 @@
 #include "raylib.h"
 #include "common/nums.h"
 #include "config.h"
+#include <istream>
 
 enum ACTION_STATES : u8 {
 	INPUT_UP			= 0,
@@ -36,6 +37,8 @@ typedef struct {
 	
 	InputAction actions[16];
 	u8 num_actions; 
+
+	u32 btns, btns_prev;
 
 } InputHandler;
 

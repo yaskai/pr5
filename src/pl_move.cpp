@@ -6,13 +6,14 @@
 #include "geo.h"
 #include "raymath.h"
 #include "common/bounds_defs.h"
+#include "game.h"
 
 // Acceleration values
 #define PM_ACCEL_GROUND 	 	20.0f
 #define PM_ACCEL_AIR		 	 4.0f
 
 // Friction values
-#define PM_FRICTION_GROUND 		20.25f
+#define PM_FRICTION_GROUND 		15.25f
 #define PM_FRICTION_AIR 	  	 2.11f
 
 // Speed values
@@ -330,12 +331,19 @@ void pm_ClipVelocity(Vector3 in, Vector3 normal, Vector3 *out, float bounce) {
 	if(fabsf(out->z) < PM_STOP_EPS) out->z = 0;
 }
 
-void pm_Jump(Comp_Transform *ct, InputHandler *input) {
+void pm_Jump(Comp_Transform *ct) {
+	--ct->jump_timer;
+	if(ct->jump_timer <= 0)  {
+		ct->jump_timer = 0;
+		return;
+	}
+
 	if(!ct->on_ground) return;
-	if(!input_GetActionState(ACT_JUMP)) return;
 
 	pm_ClipVelocity(ct->velocity, WORLD_UP, &ct->velocity, 1.0f);
 	ct->velocity.z += PM_BASE_JUMP_FORCE;
+
+	ct->jump_timer = 0;
 }
 
 void pm_Move(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, float dt) {
@@ -346,11 +354,11 @@ void pm_Move(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, float dt) 
 	// Check if grounded
 	ct->on_ground = pm_CheckGround(ct, bsp, ct->position);
 
-	pm_UpdateCrouch(ct, bsp, handler, input);
+	pm_UpdateCrouch(ct, bsp, handler);
 
 	// Calculate wish velocity
 	float wish_speed = (ct->on_ground) ? PM_SPEED_GROUND : PM_SPEED_AIR;
-	Vector3 wish_vel = Vector3Scale(wish_dir, wish_speed);
+	//Vector3 wish_vel = Vector3Scale(wish_dir, wish_speed);
 
 	// Apply friction
 	pm_Friction(ct, bsp, dt);
@@ -364,7 +372,7 @@ void pm_Move(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, float dt) 
 	pm_ClipVelocity(ct->velocity, ct->ground_normal, &ct->velocity, 1.0001f);
 
 	// Check for jump
-	pm_Jump(ct, input);
+	pm_Jump(ct);
 
 	// Fall down
 	pm_ApplyGravity(ct, dt);
@@ -395,7 +403,7 @@ bool pm_CheckCrouchCancel(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handle
 	return true;
 }
 
-void pm_UpdateCrouch(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, InputHandler *input) {
+void pm_UpdateCrouch(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler) {
 	float half_diff = (BODY_MEDIUM.z - BODY_MEDIUM_CROUCH.z) * 0.5f;
 	bool crouch_requested = (input_GetActionState(ACT_CROUCH) == INPUT_DOWN);
 
@@ -426,10 +434,9 @@ void pm_UpdateCrouch(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, In
 			
 			// Push down to floor otherwise, player might fall through
 			Vector3 feet = (Vector3) { ct->position.x, ct->position.y, ct->position.z + half_diff };
-			Vector3 ext = (Vector3) { BODY_MEDIUM.x, BODY_MEDIUM.y, 0.0f };
 
 			Clip_Trace tr = Clip_TraceEmpty();
-			clip_TraceWorld(bsp, &tr, ct->position, feet, ext, ct->trace_offset);
+			clip_TraceWorld(bsp, &tr, ct->position, feet, pm_ClipZ(BODY_MEDIUM), ct->trace_offset);
 
 			if( (tr.start_solid || tr.best_t < 1.0f) && tr.point.z < ct->position.z ) {
 				ct->position.z = tr.point.z + BODY_MEDIUM.z;

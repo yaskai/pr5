@@ -1,6 +1,7 @@
 #include <complex>
 #include <cstdio>
 #include <cstring>
+#include <vector>
 #include "bsp.h"
 #include "geo.h"
 #include "message.h"
@@ -32,8 +33,11 @@ SpawnPoint spawn_point_Make(Bsp_Data *bsp, Bsp_Entity *bsp_ent) {
 		if(memcmp(prop->key, "classname", strlen("classname")) == 0) 
 			memcpy(spawn_point.classname, prop->val, strlen(prop->val));	
 
-		if(memcmp(prop->key, "extra", strlen("extra")) == 0)
-			memcpy(spawn_point.extra, prop->val, strlen(prop->val));
+		if(memcmp(prop->key, "targetname", strlen("targetname")) == 0)
+			memcpy(spawn_point.targetname, prop->val, strlen(prop->val));
+
+		if(memcmp(prop->key, "target", strlen("target")) == 0)
+			memcpy(spawn_point.target, prop->val, strlen(prop->val));
 
 		if(memcmp(prop->key, "angle", strlen("angle")) == 0)
 			sscanf(prop->val, "%d", &spawn_point.angle);
@@ -57,18 +61,16 @@ SpawnPoint spawn_point_Make(Bsp_Data *bsp, Bsp_Entity *bsp_ent) {
 void ent_handler_Init(Ent_Handler *handler, Bsp_Data *bsp) {
 	_ent_handler_self_ptr = handler;
 
-	Vector3 player_start = Vector3Zero();
-
 	std::vector<SpawnPoint> spawn_points;
 	spawn_points.reserve(bsp->num_entities);
 
 	handler->num_ents = bsp->num_entities;
 	handler->ents = (Entity*)malloc(sizeof(Entity) * handler->num_ents);
 
-	for(i32 i = 0; i < bsp->num_entities; i++)
+	for(u32 i = 0; i < bsp->num_entities; i++)
 		spawn_points.push_back(spawn_point_Make(bsp, &bsp->entities[i]));
 
-	for(i32 i = 0; i < spawn_points.size(); i++) {
+	for(i32 i = 0; i < (i32)spawn_points.size(); i++) {
 		SpawnPoint *spawn = &spawn_points[i];
 		Entity *ent = &handler->ents[i];
 		*ent = (Entity) {0};

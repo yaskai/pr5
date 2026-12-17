@@ -3,6 +3,7 @@
 #include "common/nums.h"
 #include "bsp.h"
 #include "raylib.h"
+#include <istream>
 #include <vector>
 
 enum ENTITY_TYPES : u16 {
@@ -12,15 +13,22 @@ enum ENTITY_TYPES : u16 {
 	ENT_PLATFORM		= 3,
 };
 
+// --
 #define ENT_ACTIVE		0x01
+// --
 #define ENT_TRIGGERED	0x02
+// --
+#define ENT_OPEN		0x04
+// --
 
 // Base data component
 typedef struct {
-	char tag[64];			// Self tag
-	char trigger_tag[64];	// Tag of entity to trigger (if any) 
+	char targetname[32];	// What this entity is called 
+	char target[32];		// Name of other entity to trigger 
 
 	int bsp_model;
+
+	float delay;
 
 	u16 id;
 	u16 ent_type;			// Type of this entity (player, ammo pickup, enemy, etc.)
@@ -53,6 +61,8 @@ typedef struct {
 	// used to rotate thing's in place on their forward axis (eg. fan brush entities)
 	float rot_angle;
 	float rot_speed;
+
+	i8 jump_timer;
 
 	bool on_ground;
 
@@ -90,8 +100,10 @@ typedef struct {
 } Entity;
 
 typedef struct {
-	char classname[64];
-	char extra[64];
+	char classname[32];
+
+	char targetname[32];
+	char target[32];
 
 	Vector3 origin;
 
@@ -107,11 +119,27 @@ typedef struct {
 
 SpawnPoint spawn_point_Make(Bsp_Data *bsp, Bsp_Entity *bsp_ent);
 
+enum UseType : u8 {
+	UT_TOGGLE 	= 0,
+	UT_ON		= 1,
+	UT_OFF		= 2,
+}; 
+
+typedef struct {
+	float time;
+
+	char target[32];
+	u16 caller_id;
+
+	UseType type;
+
+} Event;
+
 typedef struct {
 	Entity *ents;		// Entity array
 	u16 num_ents;		// Entity count
 	u16 cl_player_id;	// Index of player entity controlled by client 
-	
+
 } Ent_Handler;
 
 Ent_Handler *ent_handler_GetInstance();

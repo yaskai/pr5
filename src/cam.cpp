@@ -42,16 +42,18 @@ void cc_Resolve(Cam_Controller *cc, Ent_Handler *ent_handler, float alpha) {
 	denom *= conf_GetOptionValue("graphics:camera_tilt");
 
 	float tilt_max = (ent->ct.flags & CT_CROUCH) ? CAM_TILT_MAX * 0.5f : CAM_TILT_MAX;
+	const float tilt_speed = 13.0f;
+	
 	if(fabsf(denom) >= 0.65f && Vector3Length(h_vel) >= 1.0f) {
 		cc->tilt += denom * dt;
 		cc->tilt = Clamp(cc->tilt, -tilt_max, tilt_max);
 		
 		Vector3 tilt_targ = Vector3RotateByAxisAngle(WORLD_UP, ent->ct.forward, cc->tilt);
-		cc->camera->up = Vector3Lerp(cc->camera->up,tilt_targ, dt*20);
+		cc->camera->up = Vector3Lerp(cc->camera->up,tilt_targ, dt*tilt_speed);
 
 	} else {
 		cc->tilt = 0.0f;
-		cc->camera->up = Vector3Lerp(cc->camera->up, WORLD_UP, dt*20);
+		cc->camera->up = Vector3Lerp(cc->camera->up, WORLD_UP, dt*tilt_speed);
 	} 
 
 	// Smooth z axis position setting:

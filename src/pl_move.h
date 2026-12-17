@@ -53,12 +53,12 @@ void pm_ApplyGravity(Comp_Transform *ct, float dt);
 
 void pm_ClipVelocity(Vector3 in, Vector3 normal, Vector3 *out, float bounce);
 
-void pm_Jump(Comp_Transform *ct, InputHandler *input);
+void pm_Jump(Comp_Transform *ct);
 
 void pm_Move(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, float dt);
 
 bool pm_CheckCrouch(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler);
 bool pm_CheckCrouchCancel(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, Vector3 pos);
 
-void pm_UpdateCrouch(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, InputHandler *input);
+void pm_UpdateCrouch(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler);
 

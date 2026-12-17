@@ -314,7 +314,7 @@ void clip_TraceWorld(Bsp_Data *bsp, Clip_Trace *tr, Vector3 p0, Vector3 p1, Vect
 	tr->p0 = p0, tr->p1 = p1;
 	float t0 = 0.0f, t1 = 1.0f;
 
-	for(int i = 0; i < bsp->num_models; i++) {
+	for(u32 i = 0; i < bsp->num_models; i++) {
 		bool skip = false;
 
 		if(i > 0) {

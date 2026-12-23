@@ -55,7 +55,7 @@ void clip_TraceNode(
 		Vector3 p0,
 		Vector3 p1,
 		Vector3 ext,
-		Vector3 offset
+		Quaternion q
 		);
 
 void clip_TraceLeaf(
@@ -68,7 +68,7 @@ void clip_TraceLeaf(
 		Vector3 p0,
 		Vector3 p1,
 		Vector3 ext,
-		Vector3 offset
+		Quaternion q
 		);
 
 void clip_TraceBrush(
@@ -76,7 +76,7 @@ void clip_TraceBrush(
 		Clip_Trace *tr,
 		Brush *brush,
 		Vector3 ext,
-		Vector3 offset
+		Quaternion q
 		);
 
 void clip_TraceWorld(

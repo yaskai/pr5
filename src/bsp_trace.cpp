@@ -177,7 +177,7 @@ void clip_TraceNode(
 		Vector3 p0,
 		Vector3 p1,
 		Vector3 ext,
-		Vector3 trace_offset
+		Quaternion q
 		) 
 {
 
@@ -187,7 +187,7 @@ void clip_TraceNode(
 		int leaf = ~node_num;
 
 		if(leaf)
-			clip_TraceLeaf(bsp, tr, leaf, model_num, t0, t1, p0, p1, ext, trace_offset);
+			clip_TraceLeaf(bsp, tr, leaf, model_num, t0, t1, p0, p1, ext, q);
 
 		return;
 	}
@@ -199,17 +199,17 @@ void clip_TraceNode(
 	float d0 = Vector3DotProduct(norm, p0) - pl->dist;	
 	float d1 = Vector3DotProduct(norm, p1) - pl->dist;	
 
-	float offset = MinkowskiDiff(norm, ext);
+	float offset = MinkowskiDiff(Vector3RotateByQuaternion(norm, q), ext);
 
 	// Both in front
 	if(d0 >= offset && d1 >= offset) { 
-		clip_TraceNode(bsp, tr, node->children[0], model_num, t0, t1, p0, p1, ext, trace_offset); 
+		clip_TraceNode(bsp, tr, node->children[0], model_num, t0, t1, p0, p1, ext, q); 
 		return;
 	}
 
 	// Both behind
 	if(d0 < -offset && d1 < -offset) {
-		clip_TraceNode(bsp, tr, node->children[1], model_num, t0, t1, p0, p1, ext, trace_offset);	
+		clip_TraceNode(bsp, tr, node->children[1], model_num, t0, t1, p0, p1, ext, q);	
 		return;
 	}
 
@@ -228,8 +228,8 @@ void clip_TraceNode(
 	near_f = Clamp(near_f, 0.0f, 1.0f);
 	far_f = Clamp(far_f, 0.0f, 1.0f);
 
-	clip_TraceNode(bsp, tr, node->children[side], model_num, t0, Lerp(t0, t1, near_f), p0, Vector3Lerp(p0, p1, near_f), ext, trace_offset);
-	clip_TraceNode(bsp, tr, node->children[side^1], model_num, Lerp(t0, t1, far_f), t1, Vector3Lerp(p0, p1, far_f), p1, ext, trace_offset);
+	clip_TraceNode(bsp, tr, node->children[side], model_num, t0, Lerp(t0, t1, near_f), p0, Vector3Lerp(p0, p1, near_f), ext, q);
+	clip_TraceNode(bsp, tr, node->children[side^1], model_num, Lerp(t0, t1, far_f), t1, Vector3Lerp(p0, p1, far_f), p1, ext, q);
 }
 
 void clip_TraceLeaf(
@@ -242,20 +242,20 @@ void clip_TraceLeaf(
 		Vector3 p0,
 		Vector3 p1,
 		Vector3 ext,
-		Vector3 trace_offset
+		Quaternion q
 		) 
 {
 	LeafBrushRef *ref = &bsp->brush_lists[model_num].refs[leaf_num];
 
 	for(int i = 0; i < ref->num_brushes; i++) {
 		Brush *brush = &bsp->brush_lists[model_num].brushes[ref->brushes[i]];
-		clip_TraceBrush(bsp, tr, brush, ext, trace_offset);
+		clip_TraceBrush(bsp, tr, brush, ext, q);
 	}
 }
 
 #define CLIP_EPS (1e-2f)
 
-void clip_TraceBrush(Bsp_Data *bsp, Clip_Trace *tr, Brush *brush, Vector3 ext, Vector3 trace_offset) {
+void clip_TraceBrush(Bsp_Data *bsp, Clip_Trace *tr, Brush *brush, Vector3 ext, Quaternion q) {
 	float t_enter = -1.0f, t_exit = 1.0f;
 	Vector3 normal = Vector3Zero();	
 	bool starts_out = false;
@@ -263,7 +263,7 @@ void clip_TraceBrush(Bsp_Data *bsp, Clip_Trace *tr, Brush *brush, Vector3 ext, V
 	for(int i = 0; i < brush->num_planes; i++) {
 		Plane *pl = &brush->planes[i]; 
 
-		float offset = MinkowskiDiff(pl->normal, ext);
+		float offset = MinkowskiDiff(Vector3RotateByQuaternion(pl->normal, q), ext);
 		float d0 = Vector3DotProduct(pl->normal, tr->p0) - pl->distance - offset;
 		float d1 = Vector3DotProduct(pl->normal, tr->p1) - pl->distance - offset;
 
@@ -300,32 +300,63 @@ void clip_TraceBrush(Bsp_Data *bsp, Clip_Trace *tr, Brush *brush, Vector3 ext, V
 		tr->best_t = fmaxf(t_enter, 0.0f);
 		tr->normal = normal;
 		tr->end_solid = true;
-
-		Vector3 dir = Vector3Subtract(tr->p1, tr->p0);
-		tr->point = Vector3Add(tr->p0, Vector3Scale(dir, tr->best_t));
-		tr->dist = Vector3Distance(tr->p0, tr->p1);
 	}
 }
 
 void clip_TraceWorld(Bsp_Data *bsp, Clip_Trace *tr, Vector3 p0, Vector3 p1, Vector3 ext, Vector3 trace_offset) {
+	// Apply translation offset
 	p0 = Vector3Add(p0, trace_offset);
 	p1 = Vector3Add(p1, trace_offset);
+	// Compute direction
+	Vector3 dir = Vector3Subtract(p1, p0);
 
 	tr->p0 = p0, tr->p1 = p1;
 	float t0 = 0.0f, t1 = 1.0f;
 
+	Quaternion q; 
+	Entity *ent = NULL;
+
 	for(u32 i = 0; i < bsp->num_models; i++) {
 		bool skip = false;
+		Vector3 loc0 = p0, loc1 = p1;
+		q = QuaternionIdentity();
 
+		// For non-worldspawn bsp models  
 		if(i > 0) {
-			Entity *ent = &ent_handler_GetInstance()->ents[bsp->brush_lists[i].ent];
+			ent = &ent_handler_GetInstance()->ents[bsp->brush_lists[i].ent];
+			// Entities with noclip flag will not be traced against
 			if(ent->ct.flags & CT_NOCLIP) skip = true;
+			
+			// Calculate local start and end points
+			loc0 = Vector3Subtract(p0, ent->ct.origin);
+			loc1 = Vector3Subtract(p1, ent->ct.origin);
+
+			// Apply rotation   
+			if(!QuaternionEquals(QuaternionIdentity(), ent->ct.qrot)) {
+				q = ent->ct.qrot;
+				loc0 = Vector3RotateByQuaternion(loc0, QuaternionInvert(q));
+				loc1 = Vector3RotateByQuaternion(loc1, QuaternionInvert(q));
+			}
 		}
 
 		if(skip) continue;
 
-		Vector3 tr_start = p0, tr_dest = p1; 
-		clip_TraceNode(bsp, tr, bsp->models[i].head_nodes[0], i, t0, t1, tr_start, tr_dest, ext, trace_offset);
+		tr->p0 = loc0, tr->p1 = loc1;
+		Vector3 tr_start = loc0, tr_dest = loc1; 
+
+		float prev_t = tr->best_t;
+		clip_TraceNode(bsp, tr, bsp->models[i].head_nodes[0], i, t0, t1, tr_start, tr_dest, ext, q);
+
+		if(tr->best_t < prev_t) {
+			tr->point = Vector3Add(p0, Vector3Scale(dir, tr->best_t));
+			tr->dist = Vector3Length(dir);
+		
+			if(!ent) continue; 
+			if(QuaternionEquals(QuaternionIdentity(), ent->ct.qrot)) continue;
+
+			// Compensate for rotation (only normal/direction of plane hit is changed)
+			tr->normal = Vector3RotateByQuaternion(tr->normal, q);
+		}
 	}
 }
 

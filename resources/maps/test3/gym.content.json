@@ -719,6 +719,12 @@
 	],
 	[],
 	[],
+	[
+		"MIST",
+		"MIRROR_INSIDE_SET",
+		"TRANSLUCENT",
+		"DETAIL"
+	],
 	[],
 	[
 		"MIST",
@@ -736,7 +742,6 @@
 	],
 	[],
 	[],
-	[],
 	[
 		"MIST",
 		"MIRROR_INSIDE_SET",
@@ -744,50 +749,12 @@
 		"DETAIL"
 	],
 	[],
-	[],
 	[
 		"MIST",
 		"MIRROR_INSIDE_SET",
 		"TRANSLUCENT",
 		"DETAIL"
 	],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[
-		"MIST",
-		"MIRROR_INSIDE_SET",
-		"TRANSLUCENT",
-		"DETAIL"
-	],
-	[
-		"MIST",
-		"MIRROR_INSIDE_SET",
-		"TRANSLUCENT",
-		"DETAIL"
-	],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[],
 	[
 		"MIST",
 		"MIRROR_INSIDE_SET",
@@ -848,23 +815,6 @@
 	[],
 	[],
 	[],
-	[],
-	[
-		"MIST",
-		"MIRROR_INSIDE_SET",
-		"TRANSLUCENT",
-		"DETAIL"
-	],
-	[
-		"MIST",
-		"MIRROR_INSIDE_SET",
-		"TRANSLUCENT",
-		"DETAIL"
-	],
-	[],
-	[],
-	[],
-	[],
 	[
 		"MIST",
 		"MIRROR_INSIDE_SET",
@@ -882,6 +832,12 @@
 	[],
 	[],
 	[],
+	[
+		"MIST",
+		"MIRROR_INSIDE_SET",
+		"TRANSLUCENT",
+		"DETAIL"
+	],
 	[],
 	[
 		"MIST",
@@ -906,6 +862,51 @@
 		"DETAIL"
 	],
 	[],
+	[],
+	[],
+	[],
+	[
+		"MIST",
+		"MIRROR_INSIDE_SET",
+		"TRANSLUCENT",
+		"DETAIL"
+	],
+	[],
+	[],
+	[
+		"MIST",
+		"MIRROR_INSIDE_SET",
+		"TRANSLUCENT",
+		"DETAIL"
+	],
+	[],
+	[],
+	[],
+	[],
+	[
+		"MIST",
+		"MIRROR_INSIDE_SET",
+		"TRANSLUCENT",
+		"DETAIL"
+	],
+	[],
+	[],
+	[],
+	[],
+	[],
+	[],
+	[
+		"MIST",
+		"MIRROR_INSIDE_SET",
+		"TRANSLUCENT",
+		"DETAIL"
+	],
+	[
+		"MIST",
+		"MIRROR_INSIDE_SET",
+		"TRANSLUCENT",
+		"DETAIL"
+	],
 	[],
 	[],
 	[],
@@ -1223,43 +1224,6 @@
 		"TRANSLUCENT",
 		"DETAIL"
 	],
-	[],
-	[
-		"WINDOW",
-		"MIRROR_INSIDE_SET",
-		"TRANSLUCENT",
-		"DETAIL"
-	],
-	[],
-	[
-		"WINDOW",
-		"MIRROR_INSIDE_SET",
-		"TRANSLUCENT",
-		"DETAIL"
-	],
-	[
-		"WINDOW",
-		"MIRROR_INSIDE_SET",
-		"TRANSLUCENT",
-		"DETAIL"
-	],
-	[
-		"WINDOW",
-		"MIRROR_INSIDE_SET",
-		"TRANSLUCENT",
-		"DETAIL"
-	],
-	[],
-	[],
-	[],
-	[],
-	[],
-	[
-		"WINDOW",
-		"MIRROR_INSIDE_SET",
-		"TRANSLUCENT",
-		"DETAIL"
-	],
 	[
 		"WINDOW",
 		"MIRROR_INSIDE_SET",
@@ -1289,12 +1253,9 @@
 	[],
 	[],
 	[],
-	[
-		"WINDOW",
-		"MIRROR_INSIDE_SET",
-		"TRANSLUCENT",
-		"DETAIL"
-	],
+	[],
+	[],
+	[],
 	[
 		"WINDOW",
 		"MIRROR_INSIDE_SET",
@@ -1321,6 +1282,47 @@
 		"TRANSLUCENT",
 		"DETAIL"
 	],
+	[
+		"WINDOW",
+		"MIRROR_INSIDE_SET",
+		"TRANSLUCENT",
+		"DETAIL"
+	],
+	[],
+	[],
+	[
+		"WINDOW",
+		"MIRROR_INSIDE_SET",
+		"TRANSLUCENT",
+		"DETAIL"
+	],
+	[],
+	[
+		"WINDOW",
+		"MIRROR_INSIDE_SET",
+		"TRANSLUCENT",
+		"DETAIL"
+	],
+	[
+		"WINDOW",
+		"MIRROR_INSIDE_SET",
+		"TRANSLUCENT",
+		"DETAIL"
+	],
+	[
+		"WINDOW",
+		"MIRROR_INSIDE_SET",
+		"TRANSLUCENT",
+		"DETAIL"
+	],
+	[],
+	[
+		"WINDOW",
+		"MIRROR_INSIDE_SET",
+		"TRANSLUCENT",
+		"DETAIL"
+	],
+	[],
 	[],
 	[],
 	[],

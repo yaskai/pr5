@@ -116,15 +116,6 @@ void pm_TraceMove(Bsp_Data *bsp, Comp_Transform *ct, Vector3 start, Vector3 wish
 		clips[num_clips++] = tr.normal;
 		
 		// Clip against planes
-		/*
-		for(u8 j = 0; j < num_clips; j++) {
-			float into = Vector3DotProduct(vel, clips[j]);
-			if(into >= 0.0f) continue; 
-
-			pm_ClipVelocity(vel, clips[j], &vel, 1.01f);
-		}
-		*/
-
 		bool found = false;
 		for(u8 j = 0; j < num_clips && !found; j++) {
 			Vector3 test;
@@ -308,7 +299,7 @@ void pm_Friction(Comp_Transform *ct, Bsp_Data *bsp, float dt) {
 		clip_TraceWorld(bsp, &tr, start, dest, Vector3Zero(), ct->trace_offset);
 
 		if(tr.best_t == 1.0f) {
-			val *= 1.25f;
+			val *= 1.33f;
 		}
 	}
 
@@ -432,15 +423,14 @@ void pm_UpdateCrouch(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler) {
 			// Set crouch flag
 			ct->flags |= CT_CROUCH;
 			
-			// Push down to floor otherwise, player might fall through
-			Vector3 feet = (Vector3) { ct->position.x, ct->position.y, ct->position.z + half_diff };
-
+			// Snap to floor otherwise, player might fall through
 			Clip_Trace tr = Clip_TraceEmpty();
+			Vector3 feet = (Vector3) { ct->position.x, ct->position.y, ct->position.z + half_diff };
+			// Trace to find ground
 			clip_TraceWorld(bsp, &tr, ct->position, feet, pm_ClipZ(BODY_MEDIUM), ct->trace_offset);
-
-			if( (tr.start_solid || tr.best_t < 1.0f) && tr.point.z < ct->position.z ) {
+			// Snap if there
+			if( (tr.start_solid || tr.best_t < 1.0f) && tr.point.z < ct->position.z )
 				ct->position.z = tr.point.z + BODY_MEDIUM.z;
-			}
 		}
 	}
 }

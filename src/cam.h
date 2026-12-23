@@ -5,7 +5,7 @@
 #include "common/bounds_defs.h"
 #include "ent.h"
 
-#define CAM_TILT_MAX	0.015f
+#define CAM_TILT_MAX	0.02f
 //#define CAM_Z_OFFSET	(76.0f * 0.5f)
 #define CAM_Z_OFFSET	(BODY_MEDIUM.z * 0.5f)
 

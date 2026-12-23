@@ -6,17 +6,17 @@ LoadBSPFile: './gym.bsp'
 BSP is version Quake BSP bsp29
 INFO: using built-in palette.
 Loading extended texinfo flags from ./gym.texinfo.json...
-   725 leafs
-   390 clusters
-  1084 portals
+   711 leafs
+   362 clusters
+  1000 portals
 Calculating Base Vis:
 Calculating Full Vis:
 Expanding clusters...
-average leafs visible: 404
+average leafs visible: 395
 c_noclip: 0
-c_chains: 1427266
-visdatasize:29726  compressed from 65975
+c_chains: 1012794
+visdatasize:26330  compressed from 63279
 Writing ./gym.bsp as Quake BSP bsp29
-0.27s elapsed
+0.21s elapsed
 
 

@@ -20,7 +20,6 @@
 #include "vis.h"
 
 #define CLIP_NEAR 	1.0
-//#define CLIP_FAR 	40000.0
 #define CLIP_FAR	10000.0
 
 Cam_Controller cc;

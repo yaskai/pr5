@@ -56,11 +56,7 @@ void cc_Resolve(Cam_Controller *cc, Ent_Handler *ent_handler, float alpha) {
 		cc->camera->up = Vector3Lerp(cc->camera->up, WORLD_UP, dt*tilt_speed);
 	} 
 
-	// Smooth z axis position setting:
-	//cc->z_targ = ent->ct.position.z + CAM_Z_OFFSET;
-	
 	float z_ofs = (ent->ct.flags & CT_CROUCH) ? 0.0f : CAM_Z_OFFSET;
-
 	cc->z_targ = ent->ct.position.z + z_ofs;
 	cc->z_curr = Lerp(cc->z_curr, cc->z_targ, dt * cc->z_speed);
 

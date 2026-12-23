@@ -7,114 +7,113 @@ Input file: /home/kai/projects/pr5/resources/maps/test3/./gym.map
 Output file: /home/kai/projects/pr5/resources/maps/test3/./gym.bsp
 
 INFO: using built-in palette.
-     75 entities
-     29 unique textures
-    433 texinfos
+     79 entities
+     30 unique textures
+    443 texinfos
     938 unique planes
 
 INFO: world extents calculated to 9320 units
       329 brushes
+        1 utility brushes removed
+        5 brushes offset by origins
     2,011 sides
       492 side bevels
 
             0 texture frames added
 Processing hull 0...
-     13 DETAIL_WALL | DETAIL brushes
+     12 DETAIL_WALL | DETAIL brushes
       6 SKY brushes
       2 WINDOW | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL brushes
      25 MIST | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL brushes
-     33 SOLID | DETAIL brushes
-    244 SOLID brushes
+     38 SOLID | DETAIL brushes
+    240 SOLID brushes
     323 brushes total
     1,971 visible sides
 INFO: calculating BSP for 323 brushes with 1971 sides
       323 brushes
     1,971 visible faces
-    7,255 nodes
-    6,070 expensive split nodes
-    1,185 mid-split nodes
-    7,256 leaves
-       24 WINDOW | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
-        2 SOLID | DETAIL_WALL leafs
-      359 SOLID | MIST | MIRROR_INSIDE_SET leafs
-      251 MIST | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
-        2 SOLID | DETAIL_WALL | DETAIL leafs
-        5 DETAIL_WALL | MIST | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
-       26 DETAIL_WALL | DETAIL leafs
-       10 SOLID | MIST | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
-      367 SOLID | DETAIL leafs
-    2,304 SOLID leafs
-       43 SOLID | WINDOW | MIRROR_INSIDE_SET leafs
-      475 SKY leafs
-    3,388 EMPTY leafs
-    7,256 leafs total
+    10,151 nodes
+     8,375 expensive split nodes
+     1,776 mid-split nodes
+    10,152 leaves
+       239 WINDOW | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
+       379 SOLID | MIST | MIRROR_INSIDE_SET leafs
+       895 MIST | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
+         2 SOLID | DETAIL_WALL | DETAIL leafs
+        37 DETAIL_WALL | MIST | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
+        91 DETAIL_WALL | DETAIL leafs
+        10 SOLID | MIST | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
+       645 SOLID | DETAIL leafs
+     2,658 SOLID leafs
+        43 SOLID | WINDOW | MIRROR_INSIDE_SET leafs
+       555 SKY leafs
+     4,598 EMPTY leafs
+    10,152 leafs total
     40 max tree height
-    19 avg tree height
-    4 tiny portals
-    28,212 tree portals
-    530 outside leaves
+    20 avg tree height
+    12 tiny portals
+    37,605 tree portals
+    588 outside leaves
     0 detail filled leafs
       323 brushes
     1,292 visible faces
       679 non-visible faces
-    1,827 nodes
-      325 non-visible nodes
-    1,827 expensive split nodes
-    1,828 leaves
+    1,807 nodes
+      329 non-visible nodes
+    1,807 expensive split nodes
+    1,808 leaves
         3 WINDOW | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
-        4 SOLID | DETAIL_WALL leafs
        99 SOLID | MIST | MIRROR_INSIDE_SET leafs
-       54 MIST | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
+       57 MIST | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
         1 SOLID | DETAIL_WALL | DETAIL leafs
         5 DETAIL_WALL | MIST | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
-       30 DETAIL_WALL | DETAIL leafs
+       29 DETAIL_WALL | DETAIL leafs
         6 SOLID | MIST | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
-      118 SOLID | DETAIL leafs
-      709 SOLID leafs
+      130 SOLID | DETAIL leafs
+      696 SOLID leafs
        12 SOLID | WINDOW | MIRROR_INSIDE_SET leafs
        83 SKY leafs
-      704 EMPTY leafs
-    1,828 leafs total
+      687 EMPTY leafs
+    1,808 leafs total
     43 max tree height
     17 avg tree height
     1 tiny portals
-    8,590 tree portals
+    8,513 tree portals
     119 outside leaves
     0 detail filled leafs
     1 tiny portals
-    8,590 tree portals
-    7,140 sides visible
-    3,544 makefaces
-    1,538 merged
-      882 subdivided
-    558 nodes pruned
-      725 player-occupiable leaves
-      390 clusters of leaves
-    1,084 vis portals
+    8,513 tree portals
+    7,074 sides visible
+    3,522 makefaces
+    1,539 merged
+      883 subdivided
+    562 nodes pruned
+      711 player-occupiable leaves
+      362 clusters of leaves
+    1,000 vis portals
 fixing up cluster at 2152 -240 448
 fixing up cluster at 2136 -240 448
 fixing up cluster at 1408 -744 432
         3 WINDOW | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
-        1 SOLID | DETAIL_WALL | MIST | MIRROR_INSIDE_SET leafs
-       72 SOLID | MIST | MIRROR_INSIDE_SET leafs
-       54 MIST | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
-        2 SOLID | DETAIL_WALL leafs
+       71 SOLID | MIST | MIRROR_INSIDE_SET leafs
+       57 MIST | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
+        1 SOLID | DETAIL_WALL leafs
         1 SOLID | WINDOW | MIST | MIRROR_INSIDE_SET leafs
         6 SOLID | MIST | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
-       98 SOLID | DETAIL leafs
-      585 EMPTY leafs
+      108 SOLID | DETAIL leafs
+      568 EMPTY leafs
        10 SOLID | WINDOW | MIRROR_INSIDE_SET leafs
        83 SKY leafs
-      355 SOLID leafs
-    1,270 leafs total
+      338 SOLID leafs
+    1,246 leafs total
     43 max tree height
     16 avg tree height
-    2,825 edges added by tjunctions
-    2,595 faces optimized through MWT
-    8,000 triangles computed from MWT
+    2,813 edges added by tjunctions
+    2,575 faces optimized through MWT
+    7,948 triangles computed from MWT
       795 faces created via optimization of MWT triangles
-    8,366 edges
-    3,590 faces
+    8,295 edges
+    3,568 faces
 Processing hull 1...
 Processing hull 2...
 Writing ./gym.bsp as Quake BSP bsp29
@@ -122,24 +121,24 @@ Wrote ./gym.bsp
 
 count   lump name    byte size 
       2 models              128
-    935 planes            18700
-   4101 vertexes          49212
-   1316 nodes             31584
-    317 texinfos          12680
-   3647 faces             72940
-   2744 clipnodes         21952
-    774 leafs             21672
-   4734 marksurfaces       9468
-   8486 edges             33944
-  15618 surfedges         62472
-     29 textures        8956148
+    954 planes            19080
+   4074 vertexes          48888
+   1293 nodes             31032
+    321 texinfos          12840
+   3625 faces             72500
+   2728 clipnodes         21824
+    761 leafs             21308
+   4697 marksurfaces       9394
+   8415 edges             33660
+  15520 surfedges         62080
+     30 textures        9005924
         lightdata             0
         visdata               0
-        entdata            2426
+        entdata            2450
 
 BSPX lump name   byte size 
 BRUSHLIST             16336
 
-0.336s seconds elapsed
+0.390s seconds elapsed
 
 

@@ -6,11 +6,12 @@
 #include <istream>
 #include <vector>
 
-enum ENTITY_TYPES : u16 {
+enum ENTITY_TYPE : u16 {
 	ENT_WORLD			= 0, 
 	ENT_PLAYER			= 1,
 	ENT_TRIGGER_ZONE	= 2,
 	ENT_PLATFORM		= 3,
+	ENT_DOOR			= 4,
 };
 
 // --
@@ -54,6 +55,7 @@ typedef struct {
 	Vector3 ground_normal;
 	Vector3 wish_dir;
 	Vector3 trace_offset;
+	Vector3 origin;
 
 	float pitch, yaw, roll;
 
@@ -62,6 +64,7 @@ typedef struct {
 	float rot_angle;
 	float rot_speed;
 
+	// Number of frames to wait until grounded to jump 
 	i8 jump_timer;
 
 	bool on_ground;

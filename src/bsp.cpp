@@ -512,20 +512,6 @@ void bspx_MakeBrushRefs(Bsp_Data *bsp, i32 model_id) {
 				continue;
 
 			to_add.push_back(j);
-
-			/*
-			if(ref->cap_brushes + 1 >= ref->num_brushes) {
-				if(!ref->cap_brushes) {
-					ref->cap_brushes = 4;
-					ref->brushes = (i32*)malloc(sizeof(i32) * ref->cap_brushes);
-				} else {
-					ref->cap_brushes = ref->cap_brushes << 1;
-					ref->brushes = (i32*)realloc(ref->brushes, sizeof(i32) * ref->cap_brushes);
-				}
-			}
-
-			ref->brushes[ref->num_brushes++] = j;
-			*/
 		}
 
 		if(to_add.size() == 0)

@@ -1,4 +1,3 @@
-#include <complex>
 #include <cstdio>
 #include <cstring>
 #include <vector>
@@ -75,6 +74,8 @@ void ent_handler_Init(Ent_Handler *handler, Bsp_Data *bsp) {
 		Entity *ent = &handler->ents[i];
 		*ent = (Entity) {0};
 
+		ent->data.ent_type = spawn->ent_type;
+
 		Vector3 pyr = Tb_MangleToPYR(spawn->pitch, spawn->yaw, spawn->roll);
 		Vector3 look = Vector3Normalize( (Vector3) {
 			.x = cosf(pyr.y) * cosf(pyr.x),
@@ -87,9 +88,6 @@ void ent_handler_Init(Ent_Handler *handler, Bsp_Data *bsp) {
 		ent->ct.yaw 	= pyr.y;
 		ent->ct.roll 	= pyr.z;
 
-		ent->data.ent_type = spawn->ent_type;
-		ent->ct.position = spawn->origin;
-
 		if(spawn->bsp_model) {
 			ent->data.bsp_model = spawn->bsp_model;
 			bsp->brush_lists[ent->data.bsp_model].ent = i;
@@ -97,10 +95,14 @@ void ent_handler_Init(Ent_Handler *handler, Bsp_Data *bsp) {
 			ent->gfx.model = r_BspModelToRenderModel(bsp, lm_GetInstance(), spawn->bsp_model);
 			msg_Print("MADE BSP GFX MODEL", ANSI_YELLOW);
 
-			Vector3 origin = BoxCenter(GetModelBoundingBox(ent->gfx.model));
-
-			ent->ct.position = origin; 
+			ent->ct.position = BoxCenter(GetModelBoundingBox(ent->gfx.model));
+			Vector3 origin = spawn->origin;
+			printf("origin: { %.02f, %.02f, %.02f }\n", origin.x, origin.y, origin.z);
+			ent->ct.origin = origin;
 			ent->ct_prev = ent->ct;
+
+		} else {
+			ent->ct.position = spawn->origin;
 		}
 
 		if(spawn->ent_type == ENT_PLAYER) {
@@ -149,17 +151,10 @@ void ent_Handler_Render(Ent_Handler *handler, float alpha) {
 				Vector3 rot_axis = Vector3Negate(ent->ct.forward);
 				float angle = _a * DEG2RAD;
 
-				Vector3 origin = ent->ct.position;
-				Matrix to_origin = MatrixTranslate(-origin.x, -origin.y, -origin.z);
-
 				Matrix rot = MatrixRotate(rot_axis, angle);
-				
-				Matrix to_world = MatrixTranslate(origin.x, origin.y, origin.z);
-				
-				Matrix matrix_final = MatrixMultiply(to_origin, rot);
-				matrix_final = MatrixMultiply(matrix_final, to_world);
+				ent->ct.qrot = QuaternionFromMatrix(rot);
 
-				ent->gfx.model.transform = matrix_final;
+				ent->gfx.model.transform = MatrixMultiply(rot, MatrixTranslate(ent->ct.origin.x, ent->ct.origin.y, ent->ct.origin.z));
 			} 
 
 			DrawModel(ent->gfx.model, Vector3Zero(), 1.0f, WHITE);

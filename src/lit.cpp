@@ -1,4 +1,3 @@
-#include <algorithm>
 #include <cstdlib>
 #include <stdlib.h>
 #include <cstring>
@@ -43,7 +42,7 @@ static void lm_UpdateFace(Lightmap *lm, Bsp_Data *bsp, u32 face_id) {
 
 	for(i32 y = 0; y < bh; y++) {
 		for(i32 x = 0; x < bw; x++) {
-			i32 luxel = std::clamp(y - LM_PAD, 0, h - 1) * w + std::clamp(x - LM_PAD, 0, w - 1);
+			i32 luxel = Clamp(y - LM_PAD, 0, h - 1) * w + Clamp(x - LM_PAD, 0, w - 1);
 			float sum[3] = {0};
 
 			for(int k = 0; k < 4 && face->styles[k] != 255; k++) {
@@ -99,7 +98,7 @@ Lightmap lm_Construct(Bsp_Data *bsp) {
 
 	for(u32 i = 0; i < lm.num_uvs; i++) {
 		Lm_DecoupledEntry *entry = &bsp->bspx_lm.entries[i];
-		if(entry->w == 0 || entry->h == 0) continue;
+		if(!entry->w || !entry->h) continue;
 
 		i32 pw = entry->w + LM_PAD * 2;
 		i32 ph = entry->h + LM_PAD * 2;
@@ -110,7 +109,13 @@ Lightmap lm_Construct(Bsp_Data *bsp) {
 			row_h = 0;
 		}
 
-		lm.uvs[i] = (Rectangle) { .x = (float)(cX+LM_PAD), .y = (float)(cY+LM_PAD), .width = (float)entry->w, .height = (float)entry->h };
+		lm.uvs[i] = (Rectangle) {
+			.x = (float)(cX + LM_PAD),
+			.y = (float)(cY + LM_PAD),
+			.width  = (float)entry->w,
+			.height = (float)entry->h 
+		};
+
 		cX += pw;
 
 		if(ph > row_h) row_h = ph;
@@ -140,16 +145,13 @@ Lightmap lm_Construct(Bsp_Data *bsp) {
 
 		for(i32 y = -LM_PAD; y < h + LM_PAD; y++) {
 			for(i32 x = -LM_PAD; x < w + LM_PAD; x++) {
-				i32 sx = std::clamp(x, 0, w - 1);
-				i32 sy = std::clamp(y, 0, h - 1);
-
+				i32 sx = Clamp(x, 0, w - 1), sy = Clamp(y, 0, h - 1);
 				i32 src_id = (sy * w + sx) * 3;
 				i32 dst_id = ((ay + y) * atlas_w + (ax + x)) * 4;
 
-				px[dst_id+0] = src_px[src_id+0]; 
-				px[dst_id+1] = src_px[src_id+1]; 
-				px[dst_id+2] = src_px[src_id+2]; 
-				px[dst_id+3] = 255; 
+				u8 buf[4] = { 255 };
+				memcpy(buf, &src_px[src_id], 3);
+				memcpy(&px[dst_id], buf, 4);
 			}
 		}
 	}

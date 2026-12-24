@@ -6,16 +6,16 @@ LoadBSPFile: './test4.bsp'
 BSP is version Quake BSP bsp29
 INFO: using built-in palette.
 Loading extended texinfo flags from ./test4.texinfo.json...
-    37 leafs
-    35 clusters
-    79 portals
+    64 leafs
+    64 clusters
+   145 portals
 Calculating Base Vis:
 Calculating Full Vis:
 Expanding clusters...
-average leafs visible: 14
+average leafs visible: 35
 c_noclip: 0
-c_chains: 1331
-visdatasize:181  compressed from 185
+c_chains: 10484
+visdatasize:526  compressed from 512
 Writing ./test4.bsp as Quake BSP bsp29
 0.01s elapsed
 

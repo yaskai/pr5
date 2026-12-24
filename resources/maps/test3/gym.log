@@ -139,6 +139,6 @@ count   lump name    byte size
 BSPX lump name   byte size 
 BRUSHLIST             16336
 
-0.390s seconds elapsed
+0.346s seconds elapsed
 
 

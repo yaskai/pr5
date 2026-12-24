@@ -7,83 +7,73 @@ Input file: /home/kai/projects/pr5/resources/maps/test4/./test4.map
 Output file: /home/kai/projects/pr5/resources/maps/test4/./test4.bsp
 
 INFO: using built-in palette.
-     3 entities
-     6 unique textures
-    21 texinfos
+     4 entities
+     7 unique textures
+    40 texinfos
     74 unique planes
 
 INFO: world extents calculated to 9320 units
-     19 brushes
-    113 sides
-      9 side bevels
+     36 brushes
+    216 sides
 
             0 texture frames added
 Processing hull 0...
-     1 WINDOW | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL brushes
-    12 SOLID brushes
+    30 SOLID brushes
      6 SKY brushes
-    19 brushes total
-    113 visible sides
-INFO: calculating BSP for 19 brushes with 113 sides
-     19 brushes
-    113 visible faces
-    197 nodes
-     54 expensive split nodes
-    143 mid-split nodes
-    198 leaves
-      1 WINDOW | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
-     32 SOLID leafs
-      5 SOLID | WINDOW | MIRROR_INSIDE_SET leafs
-     50 SKY leafs
-    110 EMPTY leafs
-    198 leafs total
-    17 max tree height
-    10 avg tree height
-    787 tree portals
-    81 outside leaves
-    0 detail filled leafs
-    19 brushes
-    61 visible faces
-    52 non-visible faces
-    105 nodes
-     42 non-visible nodes
-    105 expensive split nodes
-    106 leaves
-      1 WINDOW | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
-     31 SOLID leafs
-      6 SOLID | WINDOW | MIRROR_INSIDE_SET leafs
-     16 SKY leafs
-     52 EMPTY leafs
-    106 leafs total
+    36 brushes total
+    216 visible sides
+INFO: calculating BSP for 36 brushes with 216 sides
+     36 brushes
+    216 visible faces
+    431 nodes
+    219 expensive split nodes
+    212 mid-split nodes
+    432 leaves
+     74 SOLID leafs
+    114 SKY leafs
+    244 EMPTY leafs
+    432 leafs total
     16 max tree height
-    10 avg tree height
-    466 tree portals
-    32 outside leaves
+    12 avg tree height
+    1,726 tree portals
+    215 outside leaves
     0 detail filled leafs
-    466 tree portals
-    256 sides visible
-    156 makefaces
-     63 merged
-     51 subdivided
-    23 nodes pruned
-    37 player-occupiable leaves
-    35 clusters of leaves
-    79 vis portals
-fixing up cluster at 2609.4545454545455 1352 -469.704347826087
-     1 WINDOW | MIRROR_INSIDE_SET | TRANSLUCENT | DETAIL leafs
-    20 EMPTY leafs
-     5 SOLID | WINDOW | MIRROR_INSIDE_SET leafs
-    16 SKY leafs
-    41 SOLID leafs
-    83 leafs total
-    15 max tree height
+     36 brushes
+     54 visible faces
+    162 non-visible faces
+    232 nodes
+    193 non-visible nodes
+    232 expensive split nodes
+    233 leaves
+     30 SOLID leafs
+     54 SKY leafs
+    149 EMPTY leafs
+    233 leafs total
+    13 max tree height
      9 avg tree height
-     98 edges added by tjunctions
-    121 faces optimized through MWT
-    343 triangles computed from MWT
-     30 faces created via optimization of MWT triangles
-    341 edges
-    154 faces
+    1,018 tree portals
+    139 outside leaves
+    0 detail filled leafs
+    1,018 tree portals
+    132 sides visible
+    66 makefaces
+    53 subdivided
+    53 nodes pruned
+     64 player-occupiable leaves
+     64 clusters of leaves
+    145 vis portals
+     10 EMPTY leafs
+     54 SKY leafs
+    116 SOLID leafs
+    180 leafs total
+    12 max tree height
+     9 avg tree height
+     92 edges added by tjunctions
+    119 faces optimized through MWT
+    330 triangles computed from MWT
+     32 faces created via optimization of MWT triangles
+    316 edges
+    151 faces
 Processing hull 1...
 Processing hull 2...
 Writing ./test4.bsp as Quake BSP bsp29
@@ -91,24 +81,24 @@ Wrote ./test4.bsp
 
 count   lump name    byte size 
       1 models               64
-     82 planes             1640
-    170 vertexes           2040
-     82 nodes              1968
-     12 texinfos            480
-    154 faces              3080
-    118 clipnodes           944
-     38 leafs              1064
-    185 marksurfaces        370
-    342 edges              1368
-    654 surfedges          2616
-      6 textures        1495460
+     84 planes             1680
+    167 vertexes           2004
+    179 nodes              4296
+     13 texinfos            520
+    151 faces              3020
+    174 clipnodes          1392
+     65 leafs              1820
+    151 marksurfaces        302
+    317 edges              1268
+    632 surfedges          2528
+      7 textures        1518036
         lightdata             0
         visdata               0
-        entdata             660
+        entdata             905
 
 BSPX lump name   byte size 
-BRUSHLIST               676
+BRUSHLIST              1024
 
-0.023s seconds elapsed
+0.028s seconds elapsed
 
 

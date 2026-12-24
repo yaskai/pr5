@@ -1,7 +1,6 @@
 {
 	"0" : 
 	{
-		"is_special" : true,
 		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
@@ -12,9 +11,15 @@
 	},
 	"10" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"11" : 
+	{
+		"minlight" : 0.0,
+		"phong_angle" : 89.0
+	},
+	"12" : 
 	{
 		"minlight" : 0.0,
 		"phong_angle" : 89.0
@@ -26,13 +31,11 @@
 	},
 	"3" : 
 	{
-		"is_special" : true,
 		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
 	"4" : 
 	{
-		"is_special" : true,
 		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	},
@@ -58,6 +61,7 @@
 	},
 	"9" : 
 	{
+		"minlight" : 0.0,
 		"phong_angle" : 89.0
 	}
 }

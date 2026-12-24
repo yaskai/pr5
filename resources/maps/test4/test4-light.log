@@ -4,7 +4,7 @@ BSP is version Quake BSP bsp29
 INFO: using built-in palette.
 Loading extended texinfo flags from ./test4.texinfo.json...
 Loading extended content flags from ./test4.content.json...
-2 entities read, 0 are lights.
+3 entities read, 1 are lights.
 BSPX colored light output requested on command line.
 BSPX light directions output requested on command line.
 
@@ -33,28 +33,29 @@ BSPX light directions output requested on command line.
     "surflight_radiosity" was set to "1" (from map)
     "soft" was set to "5" (from command line)
     "extra" was set to "4" (from command line)
-    "world_units_per_luxel" was set to "16.000000" (from command line)
+    "world_units_per_luxel" was set to "8.000000" (from command line)
 
 Embree_TraceInit: Embree version: 4.5.0
 Embree_TraceInit: 
-	27 sky faces
-	125 solid faces
-	2 filtered faces
+	0 sky faces
+	151 solid faces
+	0 filtered faces
 	0 shadow-casting skip faces
-SetupLights: 0 initial lights
-SetupLights: 0 after surface lights
-SetupLights: 0 after jittering
-Final count: 0 lights, 194 suns in use.
+SetupLights: 1 initial lights
+Creating surface lights for texture "urb_dch1_wht1" from template at (1960 1336 -488)
+SetupLights: 1 after surface lights
+SetupLights: 1 after jittering
+Final count: 1 lights, 194 suns in use.
        48 dirtmap vectors
-0 surface light points in use.
+9 surface light points in use.
 map uses color: true
-lightmap size (total): 155792
+lightmap size (total): 343140
 Lighting Completed.
 
 DECOUPLED_LM BSPX lump written
 0 switchable light styles (32 max)
 Writing ./test4.bsp as Quake BSP bsp29
-0.303s seconds elapsed
+1.118s seconds elapsed
 0 empty lightmaps
 
 

@@ -350,10 +350,6 @@ void clip_TraceWorld(Bsp_Data *bsp, Clip_Trace *tr, Vector3 p0, Vector3 p1, Vect
 		if(tr->best_t < prev_t) {
 			tr->point = Vector3Add(p0, Vector3Scale(dir, tr->best_t));
 			tr->dist = Vector3Length(dir);
-		
-			if(!ent) continue; 
-			if(QuaternionEquals(QuaternionIdentity(), ent->ct.qrot)) continue;
-
 			// Compensate for rotation (only normal/direction of plane hit is changed)
 			tr->normal = Vector3RotateByQuaternion(tr->normal, q);
 		}

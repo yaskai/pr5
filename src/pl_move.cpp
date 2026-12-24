@@ -116,23 +116,23 @@ void pm_TraceMove(Bsp_Data *bsp, Comp_Transform *ct, Vector3 start, Vector3 wish
 		clips[num_clips++] = tr.normal;
 		
 		// Clip against planes
-		bool found = false;
-		for(u8 j = 0; j < num_clips && !found; j++) {
+		bool plane_found = false;
+		for(u8 j = 0; j < num_clips && !plane_found; j++) {
 			Vector3 test;
 			pm_ClipVelocity(clip_base, clips[j], &test, 1.001f);
 
-			found = true;
+			plane_found = true;
 			for(u8 k = 0; k < num_clips; k++) {
 				if(k != j && Vector3DotProduct(test, clips[k]) < 0.0f) { 
-					found = false;
+					plane_found = false;
 					break;
 				}
 			}
 
-			if(found) vel = test;
+			if(plane_found) vel = test;
 		}
 
-		if(!found) {
+		if(!plane_found) {
 			if(num_clips != 2) {
 				vel = Vector3Zero();
 				break;
@@ -159,22 +159,6 @@ void pm_TraceMove(Bsp_Data *bsp, Comp_Transform *ct, Vector3 start, Vector3 wish
 bool pm_CheckGround(Comp_Transform *ct, Bsp_Data *bsp, Vector3 position) {
 	Clip_Trace tr = Clip_TraceEmpty();
 	clip_TraceWorld(bsp, &tr, ct->position, Vector3Add(ct->position, Vector3Scale(WORLD_DOWN, 1.0f)), BoxExtents(ct->bounds), ct->trace_offset);
-
-	/*
-	Vector3 feet = ct->position;
-	feet.z = ct->bounds.min.z;
-	clip_TraceWorld(bsp, &tr, feet, Vector3Add(feet, Vector3Scale(WORLD_DOWN, 1.0f)), Vector3Zero());
-	*/
-
-	/*
-	if(tr.best_t < 1.0f && tr.normal.z >= PM_FLOOR_NORM_Z) {
-		ct->ground_normal = tr.normal;
-		return true;
-	}
-
-	ct->ground_normal = Vector3Zero();
-	return false;
-	*/
 
 	if(tr.best_t < 1.0f) {
 		ct->ground_normal = tr.normal;
@@ -214,8 +198,7 @@ void pm_GroundMove(Comp_Transform *ct, Pm_TraceData *pm, Vector3 start, Vector3 
 	
 	bool use_step = (dist_step > dist_base);
 
-	// Stepping onto sloped surfaces can cause no-clipping issues,
-	// so don't allow it...
+	// Stepping onto sloped surfaces can cause no-clipping issues, so don't allow it...
 	if(tr.normal.z < 1.0f)
 		use_step = false;
 
@@ -259,18 +242,9 @@ void pm_GroundMove(Comp_Transform *ct, Pm_TraceData *pm, Vector3 start, Vector3 
 
 void pm_ApplyGravity(Comp_Transform *ct, float dt) {
 	// Don't add falling force if grounded
-	/*
-	if(ct->on_ground) { 
-		return;
-	}
-	*/
-
 	if(ct->ground_normal.z >= PM_FLOOR_NORM_Z) {
 		return;
 	}
-
-	//float slope = (1.0f - (fabsf(ct->ground_normal.z - fabsf(ct->ground_normal.x + ct->ground_normal.y))));
-	//if(ct->ground_normal.z == 0.0f) slope = 1.0f;
 
 	ct->velocity.z -= (PM_GRAVITY) * dt;
 }
@@ -361,13 +335,11 @@ void pm_Move(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, float dt) 
 
 	// Stop player from falling through ground
 	pm_ClipVelocity(ct->velocity, ct->ground_normal, &ct->velocity, 1.0001f);
-
 	// Check for jump
 	pm_Jump(ct);
-
 	// Fall down
 	pm_ApplyGravity(ct, dt);
-
+	// Check if grounded again after applying gravity
 	ct->on_ground = pm_CheckGround(ct, bsp, ct->position);
 
 	// Trace movement
@@ -380,7 +352,6 @@ void pm_Move(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler, float dt) 
 	// Update transform values 
 	ct->velocity = pm.end_vel;
 	ct->position = pm.end_pos;
-
 	ct->bounds = BoxRecenter(ct->bounds, ct->position);
 }
 

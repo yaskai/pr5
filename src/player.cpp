@@ -35,24 +35,24 @@ void player_Update(Entity *ent, float dt) {
 
 void player_MouseLook(Entity *ent, float dt) {
 	Vector2 md = input_MouseDelta();	
+	Comp_Transform *ct = &ent->ct;
 		
-	ent->ct.yaw -= md.x;
-	ent->ct.pitch = Clamp(ent->ct.pitch - md.y, -PM_PITCH_MAX, PM_PITCH_MAX);
+	ct->yaw -= md.x;
+	ct->pitch = Clamp(ct->pitch - md.y, -PM_PITCH_MAX, PM_PITCH_MAX);
 
 	Vector3 look = Vector3Normalize( (Vector3) {
-		.x = cosf(ent->ct.yaw) * cosf(ent->ct.pitch),
-		.y = sinf(ent->ct.yaw) * cosf(ent->ct.pitch),
-		.z = sinf(ent->ct.pitch)
+		.x = cosf(ct->yaw) * cosf(ct->pitch),
+		.y = sinf(ct->yaw) * cosf(ct->pitch),
+		.z = sinf(ct->pitch)
 	} );
 
-	ent->ct.forward = look;
+	ct->forward = look;
+	ct->qrot = QuaternionFromEuler(ct->pitch, ct->yaw, ct->roll);
 }
 
 void player_PerFrameUpdate(Ent_Handler *handler, float dt) {
 	i32 id = handler->cl_player_id;	
-	
-	if(id <= -1)
-		return;
+	if(id <= -1) return;
 
 	player_MouseLook(&handler->ents[id], dt);
 }

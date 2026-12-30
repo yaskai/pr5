@@ -64,6 +64,8 @@ typedef struct {
 	float rot_angle;
 	float rot_speed;
 
+	u16 parent;
+
 	// Number of frames to wait until grounded to jump 
 	i8 jump_timer;
 
@@ -134,7 +136,7 @@ typedef struct {
 	char target[32];
 	u16 caller_id;
 
-	UseType type;
+	u8 use_type;
 
 } Event;
 

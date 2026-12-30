@@ -45,7 +45,7 @@ private:
 	std::vector<i32> rbrush_ids;
 
 	void Push_rBrush(r_Brush rb) {
-		if(rbrush_count + 1 >= rbrush_cap) {
+		if(rbrush_count >= rbrush_cap) {
 			rbrush_cap = (rbrush_cap << 1);
 			rbrushes = (r_Brush*)realloc(rbrushes, sizeof(r_Brush) * rbrush_cap);
 		}
@@ -58,5 +58,4 @@ Model *r_BspLeafToModels(Bsp_Data *bsp, Lightmap *lm, i32 leaf_id, int *n_out, u
 r_Brush *r_BspLeafToRenderBrushes(Bsp_Data *bsp, Lightmap *lm, i32 leaf_id, int *n_out);
 
 Model r_BspModelToRenderModel(Bsp_Data *bsp, Lightmap *lm, i32 model_idx);
-
 

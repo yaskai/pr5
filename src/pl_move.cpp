@@ -386,14 +386,13 @@ void pm_UpdateCrouch(Comp_Transform *ct, Bsp_Data *bsp, Ent_Handler *handler) {
 				return;
 			}
 		}
-
 	// Crouch is OFF
 	} else {
 		// Toggle ON when key is down
 		if(crouch_requested) {
 			// Set crouch flag
 			ct->flags |= CT_CROUCH;
-			
+
 			// Snap to floor otherwise, player might fall through
 			Clip_Trace tr = Clip_TraceEmpty();
 			Vector3 feet = (Vector3) { ct->position.x, ct->position.y, ct->position.z + half_diff };

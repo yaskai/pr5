@@ -17,36 +17,36 @@ float _a = 0;
 
 SpawnPoint spawn_point_Make(Bsp_Data *bsp, Bsp_Entity *bsp_ent) {
 	SpawnPoint spawn_point = (SpawnPoint) {0};
-	
+	// Parse properties
 	for(i32 i = 0; i < bsp_ent->num_props; i++) {
 		Bsp_EntProperty *prop = &bsp_ent->props[i];
-
+		// entity type
 		if(memcmp(prop->key, "ent_type", strlen("ent_type")) == 0) 
 			sscanf(prop->val, "%d", &spawn_point.ent_type);
-
+		// model (bsp)
 		if(memcmp(prop->key, "model", strlen("model")) == 0) {
 			char *val = prop->val + 1;	// Skip the '*' character 
 			sscanf(val, "%d", &spawn_point.bsp_model);
 		}
-		
+		// classname	
 		if(memcmp(prop->key, "classname", strlen("classname")) == 0) 
 			memcpy(spawn_point.classname, prop->val, strlen(prop->val));	
-
+		// targetname
 		if(memcmp(prop->key, "targetname", strlen("targetname")) == 0)
 			memcpy(spawn_point.targetname, prop->val, strlen(prop->val));
-
+		// target
 		if(memcmp(prop->key, "target", strlen("target")) == 0)
 			memcpy(spawn_point.target, prop->val, strlen(prop->val));
-
+		// angle
 		if(memcmp(prop->key, "angle", strlen("angle")) == 0)
 			sscanf(prop->val, "%d", &spawn_point.angle);
-
+		// origin
 		if(memcmp(prop->key, "origin", strlen("origin")) == 0) {
 			i32 v[3];
 			sscanf(prop->val, "%d %d %d", &v[0], &v[1], &v[2]);
 			spawn_point.origin = (Vector3) { (f32)v[0], (f32)v[1], (f32)v[2] };
 		}
-
+		// mangle
 		if(memcmp(prop->key, "mangle", strlen("mangle")) == 0) {
 			i32 v[3];
 			sscanf(prop->val, "%d %d %d", &v[0], &v[1], &v[2]);
